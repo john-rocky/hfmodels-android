@@ -51,7 +51,7 @@ Debug builds only: a release build ignores them.
 | `--ef start_rms 0.01` | the endpointer's start level (default 0.02) |
 | `--es record <name>` | each turn under `<external files>/record/<name>/<turn>/`: `utterance.wav` (16 kHz, microphone turns), `reply.wav` (24 kHz, the sentences said, synthesized again after the turn), `events.json` (every event with `System.nanoTime`, `elapsedRealtime` and the wall clock, and the player's first write) |
 
-A running screen takes them again (`singleTop`). With any of these extras the screen shows over the keyguard, turns the display on and keeps it on (scripted mode); a normal launch keeps the screen on only while the models load, the microphone is open or a request runs. While the screen is not visible, the microphone and any request in progress stop. Without that, on a locked phone, Android dropped the Clock app's `SET_ALARM` start from the app (`Background activity launch blocked!`, `BAL_BLOCK`, result code 102) and the app's process ran in the background cpuset; the alarm tool now checks Android's next alarm clock and says when the Clock app did not take the alarm. The load is slower when the screen is not visible: the three models loaded in 12.4 s behind the home screen and in 4.0 s on screen (2026-10-04, `litertlm/results/2026-10-04-2059-RFGL80R6A6H-litertlm0.16.1-voicesample-visibility-airplane.log` and `…-2052-…-voicesample-say-alarms-airplane.log`). `adb logcat -d -s hfmodels-voice-sample` prints one `TURN` line per turn: what was heard, the calls and their results, the milliseconds, what was said, the model's own reply, Android's next alarm, the network.
+A running screen takes them again (`singleTop`). With any of these extras the screen shows over the keyguard, turns the display on and keeps it on (scripted mode); a normal launch keeps the screen on only while the models load, the microphone is open or a request runs. While the screen is not visible, the microphone and any request in progress stop. Without that, on a locked phone, Android dropped the Clock app's `SET_ALARM` start from the app (`Background activity launch blocked!`, `BAL_BLOCK`, result code 102) and the app's process ran in the background cpuset; the alarm tool now checks Android's next alarm clock and says when the Clock app did not take the alarm. The load is slower when the screen is not visible: the three models loaded in 12.4 s behind the home screen and in 4.0 s on screen (2026-10-04, `litertlm/results/2026-10-04-2059-galaxy-s26-litertlm0.16.1-voicesample-visibility-airplane.log` and `…-2052-…-voicesample-say-alarms-airplane.log`). `adb logcat -d -s hfmodels-voice-sample` prints one `TURN` line per turn: what was heard, the calls and their results, the milliseconds, what was said, the model's own reply, Android's next alarm, the network.
 
 The endpointer starts an utterance at `start_rms` 0.02, a voice spoken toward the phone. Quieter sound through a speaker needs a lower threshold: `--ef start_rms 0.01` here, `VoiceLoopConfig(endpointer = Endpointer(startRms = 0.01f))` in code.
 
@@ -79,13 +79,13 @@ adb logcat -d -s hfmodels-check | grep RESULT
 
 ## What it did on 2026-10-03 (Galaxy S26 SM-S942Q, Android 16, LiteRT 2.2.0, LiteRT-LM 0.16.1, airplane mode)
 
-The scripted turn (`litertlm/results/2026-10-03-1712-RFGL80R6A6H-litertlm0.16.1-voicesample-say-airplane.log`; `dumpsys alarm` then reported the next alarm clock at 2026-10-04 07:30):
+The scripted turn (`litertlm/results/2026-10-03-1712-galaxy-s26-litertlm0.16.1-voicesample-say-airplane.log`; `dumpsys alarm` then reported the next alarm clock at 2026-10-04 07:30):
 
 ```
 TURN input=text heard="Set an alarm for seven thirty tomorrow morning." tools=[get_current_datetime()->"Saturday, 2026-10-03 17:12",set_alarm(hour=7, minute=30, label="Morning Alarm")->"Alarm set for 07:30 (Morning Alarm)"] ms_first_audio=1602 hangover_ms=0 ms_end_of_speech_to_sound=1602 ms_transcribe=0 ms_first_token=708 ms_first_sentence=1301 ms_reply=1652 ms_total=5213 spoken="Alarm set for 07:30 (Morning Alarm)" reply="I have set an alarm for seven thirty tomorrow morning." phone="Next alarm (Android): Sun 07:30" network=none
 ```
 
-The device check (`litertlm/results/2026-10-03-1713-RFGL80R6A6H-litertlm0.16.1-voicecheck-airplane.log`; the alarm of the scripted turn was already set, so `next_alarm_before` is 07:30 too):
+The device check (`litertlm/results/2026-10-03-1713-galaxy-s26-litertlm0.16.1-voicecheck-airplane.log`; the alarm of the scripted turn was already set, so `next_alarm_before` is 07:30 too):
 
 ```
 RESULT step=turn ok=true wav=/data/local/tmp/hfmodels-voice/commands/c01.wav heard="Set an alarm for seven thirty to morrow morning." expect="Set an alarm for seven thirty tomorrow morning." heard_ok=true calls=[get_current_datetime{},set_alarm{hour=7.0, label=Morning Alarm, minute=30.0}] tool_ok=true alarm_set=true next_alarm_before=Sun-07:30 next_alarm_after=Sun-07:30 phone="Next alarm (Android): Sun 07:30" ms_first_audio=1797 hangover_ms=800 ms_total=5404 ms_transcribe=88 ms_first_token=819 speaking=1 errors=[] spoken="Alarm set for 07:30 (Morning Alarm)" reply="I have set an alarm for seven thirty tomorrow morning."
@@ -100,6 +100,6 @@ RESULT step=summary ok=true ... normalize=false success=9/10 ms_transcribe_media
 RESULT step=summary ok=true ... normalize=true success=9/10 ms_transcribe_median=72 ms_first_token_median=818 ms_first_sentence_median=1513 ms_first_audio_median=2060 ms_reply_median=1860 ms_speak_median=2060 ms_total_median=2060 hangover_ms=800
 ```
 
-Through the microphone it did not run yet: a Mac's speaker at 50 % volume reached `mic_level max_rms=0.0152 start_rms=0.02` at the phone, below the endpointer's start (`litertlm/results/2026-10-03-1716-RFGL80R6A6H-litertlm0.16.1-voicesample-mic-macsay.log`).
+Through the microphone it did not run yet: a Mac's speaker at 50 % volume reached `mic_level max_rms=0.0152 start_rms=0.02` at the phone, below the endpointer's start (`litertlm/results/2026-10-03-1716-galaxy-s26-litertlm0.16.1-voicesample-mic-macsay.log`).
 
 Numbers from one phone on one afternoon, the models loaded and warm; not a benchmark.

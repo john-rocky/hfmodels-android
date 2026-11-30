@@ -77,7 +77,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "152/152 of the card's gate requests through the graph give the official pipeline's single-label and multi-label answers, max |dp| 0.0015; the 30 sieve sentences give the Mac host's answers (30/30); 11.7 ms per question (median, warm); litert/results/2026-10-03-1937-RFGL80R6A6H-litert2.2.0-decide-gliclass-s128_fp32-gpu.log",
+              "note": "152/152 of the card's gate requests through the graph give the official pipeline's single-label and multi-label answers, max |dp| 0.0015; the 30 sieve sentences give the Mac host's answers (30/30); 11.7 ms per question (median, warm); litert/results/2026-10-03-1937-galaxy-s26-litert2.2.0-decide-gliclass-s128_fp32-gpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZH9",
               "runtime": "litert 2.2.0",
@@ -111,7 +111,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "152/152 official answers, max |dp| 0.0015; 30/30 as the Mac host; 14.8 ms per question (median, 4 threads); litert/results/2026-10-03-1938-RFGL80R6A6H-litert2.2.0-decide-gliclass-s128_fp32-cpu.log",
+              "note": "152/152 official answers, max |dp| 0.0015; 30/30 as the Mac host; 14.8 ms per question (median, 4 threads); litert/results/2026-10-03-1938-galaxy-s26-litert2.2.0-decide-gliclass-s128_fp32-cpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZH9",
               "runtime": "litert 2.2.0",

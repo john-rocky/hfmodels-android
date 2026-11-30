@@ -28,7 +28,7 @@ print -r -- dry > $D/phone/sdcard/eg2_demo_take.mp4
 # DRY_HELD=1: another lane holds the fake hold (this wrapper's live pid), so the wait must time out (exit 3).
 [[ ${DRY_HELD:-0} == 1 ]] && print -r -- "{\"pid\": $$, \"script\": \"other-lane-dry\", \"device\": \"S26\", \"started\": \"$(date '+%F %T')\"}" > $D/fake_hold.json
 before=$(find $D/phone -type f | wc -l | tr -d ' ')
-DRY_ROOT=$D/phone ADB_SHIM=$HERE/dryrun_adb_shim_r4.zsh OUT_DIR=$D/device HOLD_FILE=$D/fake_hold.json \
+ANDROID_SERIAL=${ANDROID_SERIAL:-DRYRUN-SERIAL} DRY_ROOT=$D/phone ADB_SHIM=$HERE/dryrun_adb_shim_r4.zsh OUT_DIR=$D/device HOLD_FILE=$D/fake_hold.json \
   HOLD_NAME=eg2demo-cleanup-r4-dry WAIT_S=${WAIT_S:-30} zsh $HERE/run_device_r4_cleanup.zsh > $D/run.log 2>&1
 RC=$?
 after=$(find $D/phone -type f | wc -l | tr -d ' ')

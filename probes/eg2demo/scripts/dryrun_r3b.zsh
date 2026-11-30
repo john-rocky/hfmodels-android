@@ -21,7 +21,7 @@ if [[ $GO != none ]]; then
     print -r -- "dry go $(date '+%T')" > $D/device/go_takes ) &
   GOW=$!
 fi
-ADB_SHIM=$HERE/dryrun_adb_shim.zsh OUT_DIR=$D/device TAKES_OUT_DIR=$D/takes HOLD_FILE=$D/fake_hold.json \
+ANDROID_SERIAL=${ANDROID_SERIAL:-DRYRUN-SERIAL} ADB_SHIM=$HERE/dryrun_adb_shim.zsh OUT_DIR=$D/device TAKES_OUT_DIR=$D/takes HOLD_FILE=$D/fake_hold.json \
   MODELS_DIR=$D/models DRY_FAST=1 HOLD_NAME=eg2demo-take-r3b-dry zsh $HERE/run_device_r3b.zsh > $D/run.log 2>&1
 RC=$?
 [[ -n ${GOW:-} ]] && kill $GOW 2>/dev/null

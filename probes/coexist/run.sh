@@ -16,12 +16,14 @@ esac
 [ -n "$VER" ] && PROPS+=(-PlitertlmVersion="$VER")
 PKG=io.github.johnrocky.hfmodels.probe.coexist
 OUT="$HERE/results"; mkdir -p "$OUT"
-LOG="$OUT/$(date +%Y-%m-%d)-$ANDROID_SERIAL-${VER:-$(grep '^litertlmVersion=' "$ROOT/gradle.properties" | cut -d= -f2)}-$CFG.log"
+DEV=$(adb shell getprop ro.product.model | tr -d '\r')
+case "$DEV" in SM-S942*) PHONE=galaxy-s26 ;; *) PHONE=$(printf '%s' "$DEV" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9][^a-z0-9]*/-/g' -e 's/^-//' -e 's/-$//') ;; esac; PHONE=${PHONE:-unknown-phone}   # the record is named after the phone, never its serial
+LOG="$OUT/$(date +%Y-%m-%d)-$PHONE-${VER:-$(grep '^litertlmVersion=' "$ROOT/gradle.properties" | cut -d= -f2)}-$CFG.log"
 cd "$ROOT"
 ./gradlew --no-daemon -q :probes:coexist:assembleRelease ${PROPS[@]+"${PROPS[@]}"} || { echo "build failed" | tee "$LOG"; exit 1; }
 APK="$HERE/build/outputs/apk/release/coexist-release.apk"
 {
-  echo "# hfmodels A0 coexist probe  date=$(date -u +%FT%TZ) serial=$ANDROID_SERIAL cfg=$CFG props=${PROPS[*]:-none}"
+  echo "# hfmodels A0 coexist probe  date=$(date -u +%FT%TZ) serial=<serial> cfg=$CFG props=${PROPS[*]:-none}"
   echo "# device=$(adb shell getprop ro.product.model | tr -d '\r') build=$(adb shell getprop ro.build.display.id | tr -d '\r') android=$(adb shell getprop ro.build.version.release | tr -d '\r') thermal=$(adb shell dumpsys thermalservice | grep -m1 'Thermal Status' | tr -d '\r')"
   echo "# apk bytes=$(stat -f %z "$APK") sha256=$(shasum -a 256 "$APK" | cut -d' ' -f1) git=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo n/a)"
   echo "# so=$(unzip -l "$APK" | grep -oE 'lib/arm64-v8a/[^ ]+\.so' | tr '\n' ' ')"

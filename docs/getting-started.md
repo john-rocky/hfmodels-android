@@ -116,7 +116,7 @@ also checks Stop and release in the app's process; its invocation is in [the exi
 That general-purpose check accepts a model id and resolves it at run time; use the pinned
 `ModelRef` above in it when comparing against this walkthrough.
 
-**Verification:** the [2026-09-08 raw device log](https://github.com/john-rocky/hfmodels-android/blob/6410dfc48c53d13364ab0b911f3d790e6ef8585b/litertlm/results/2026-09-08-4C131JEKB15210-0.16.1-device-check.log)
+**Verification:** the [2026-09-08 raw device log](https://github.com/john-rocky/hfmodels-android/blob/6410dfc48c53d13364ab0b911f3d790e6ef8585b/litertlm/results/2026-09-08-pixel-8a-0.16.1-device-check.log)
 records the HF download, SHA-256 check, `Ready` on GPU, the answer, Stop (`INVALID`) and
 release, all passing on the Pixel 8a above. It used release code `046da93` via the sample's
 project dependency; the published 0.1.1 sources and runtime/build settings match that code.

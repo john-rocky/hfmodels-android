@@ -69,7 +69,7 @@ adb() {
   shift
   case $sub in
     get-state)
-      [[ ${DRY_GONE:-0} == 1 ]] && { print -r -- "error: device 'RFGL80R6A6H' not found"; return 1; }
+      [[ ${DRY_GONE:-0} == 1 ]] && { print -r -- "error: device '${S:-<serial>}' not found"; return 1; }
       print -r -- device ;;
     uninstall)
       if [[ -e $DRY_ROOT/installed && $1 =~ $DRY_SAFE ]]; then

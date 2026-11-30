@@ -14,7 +14,7 @@ print -r -- "dry npu" > $D/models/embeddinggemma-2-740m_Qualcomm_SM8850.litertlm
 SL=$(sleep 900 </dev/null >/dev/null 2>&1 & echo $!)
 print -r -- $SL > $D/hold_sleeper.pid
 printf '{"pid": %s, "script": "eg2demo-gate-dry", "device": "S26", "started": "%s"}' $SL "$(date '+%Y-%m-%d %H:%M:%S')" > $D/fake_hold.json
-ADB_SHIM=$HERE/dryrun_adb_shim.zsh OUT_DIR=$D HOLD_FILE=$D/fake_hold.json MODELS_DIR=$D/models DRY_FAST=1 KEEP_FILES=${KEEP_FILES:-1} \
+ANDROID_SERIAL=${ANDROID_SERIAL:-DRYRUN-SERIAL} ADB_SHIM=$HERE/dryrun_adb_shim.zsh OUT_DIR=$D HOLD_FILE=$D/fake_hold.json MODELS_DIR=$D/models DRY_FAST=1 KEEP_FILES=${KEEP_FILES:-1} \
   zsh $HERE/gate.sh "$@"
 RC=$?
 kill $SL 2>/dev/null

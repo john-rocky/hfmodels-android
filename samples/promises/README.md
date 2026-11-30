@@ -18,7 +18,7 @@ Question.Choice("What is this sentence?", linkedMapOf(
 model.decide(sentence, mapOf("q" to question))   // one forward per sentence
 ```
 
-This is question B of the sieve that picked the model: on its 30 labelled chat sentences GLiNER2.5-Decide answered 27 as labelled, more than any other decision model tried (the card's Python host on a Mac, 2026-10-03; the Galaxy S26 gave the same 27, `correct_device=27/30` in `litert/results/2026-10-03-1653-RFGL80R6A6H-litert2.2.0-decide-gliner-s128_wfp16-gpu.log`). The `gliner2_decide` family turns the question into one gliner2 task with the instructions as its prompt and the descriptions as its labels, so the descriptions are what the model reads. The model gets the sentence alone; the sender is only shown.
+This is question B of the sieve that picked the model: on its 30 labelled chat sentences GLiNER2.5-Decide answered 27 as labelled, more than any other decision model tried (the card's Python host on a Mac, 2026-10-03; the Galaxy S26 gave the same 27, `correct_device=27/30` in `litert/results/2026-10-03-1653-galaxy-s26-litert2.2.0-decide-gliner-s128_wfp16-gpu.log`). The `gliner2_decide` family turns the question into one gliner2 task with the instructions as its prompt and the descriptions as its labels, so the descriptions are what the model reads. The model gets the sentence alone; the sender is only shown.
 
 ## How a conversation is cut
 

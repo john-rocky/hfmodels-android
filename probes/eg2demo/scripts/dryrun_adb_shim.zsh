@@ -1,6 +1,6 @@
 # Dry-run stand-in for adb, sourced by gate.sh / take.sh through ADB_SHIM: a zsh function named adb that logs every
 # call to $DRY_LOG and answers the reads the scripts parse. It never runs the adb binary, so no phone is touched.
-#   ADB_SHIM=K/scripts/dryrun_adb_shim.zsh OUT_DIR=<dir> HOLD_FILE=<fake hold> K/scripts/gate.sh
+#   ANDROID_SERIAL=DRYRUN-SERIAL ADB_SHIM=K/scripts/dryrun_adb_shim.zsh OUT_DIR=<dir> HOLD_FILE=<fake hold> K/scripts/gate.sh
 #   DRY_MIC=1: take.sh MODE=mic gets a RESULT once screenrecord has started (a user who spoke).
 #   DRY_SHORT_RECORDS=1: gate.sh's 120 ms mic press records a clip (the app has no length floor), so the tap runs too.
 #   DRY_NPU_CRASH=1: an npu launch dies without an ERROR line (gate.sh stops after two such legs running).

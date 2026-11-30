@@ -84,7 +84,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "graph bytes of 2026-09-29 (fp16-safe rewrite, fp32-exact): 201/201 rows argmax identical, max |dp| 0.0001; 55.7 ms per question (median; p90 124.7 as the phone reached thermal status 1-2); 1713 of 1713 nodes on LITERT_CL; litert/results/2026-09-29-2351-RFGL80R6A6H-litert2.2.0-decide-ml_s256_fp32-gpu.log",
+              "note": "graph bytes of 2026-09-29 (fp16-safe rewrite, fp32-exact): 201/201 rows argmax identical, max |dp| 0.0001; 55.7 ms per question (median; p90 124.7 as the phone reached thermal status 1-2); 1713 of 1713 nodes on LITERT_CL; litert/results/2026-09-29-2351-galaxy-s26-litert2.2.0-decide-ml_s256_fp32-gpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -119,7 +119,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "30/30 rows; 222 ms per question; litert/results/2026-09-21-1421-RFGL80R6A6H-litert2.2.0-decide-ml_s256_fp32-cpu.log",
+              "note": "30/30 rows; 222 ms per question; litert/results/2026-09-21-1421-galaxy-s26-litert2.2.0-decide-ml_s256_fp32-cpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -331,7 +331,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "201/201 captured rows argmax identical, max |dp| 0.0068; 32.6 ms per question (median, warm; 33.9 ms in a second process); whole graph on the NPU (1813 of 1813 ops, 1 DispatchDelegate node); first compile 76.0 s, 0.93 s from LiteRT's cache; litert/results/2026-09-29-2348-RFGL80R6A6H-litert2.2.0-decide-ml_s256_wfp16-npu.log, 2026-09-29-2349-...-npu-cached.log",
+              "note": "201/201 captured rows argmax identical, max |dp| 0.0068; 32.6 ms per question (median, warm; 33.9 ms in a second process); whole graph on the NPU (1813 of 1813 ops, 1 DispatchDelegate node); first compile 76.0 s, 0.93 s from LiteRT's cache; litert/results/2026-09-29-2348-galaxy-s26-litert2.2.0-decide-ml_s256_wfp16-npu.log, 2026-09-29-2349-...-npu-cached.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -453,7 +453,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "140/140 rows argmax identical, max |dp| 0.0054; 65.3 ms per question (median, warm); whole graph on the NPU (2159 of 2159 ops, 1 DispatchDelegate node); first compile 65.2 s; litert/results/2026-09-29-2349-RFGL80R6A6H-litert2.2.0-decide-en_s256_fp32-npu.log",
+              "note": "140/140 rows argmax identical, max |dp| 0.0054; 65.3 ms per question (median, warm); whole graph on the NPU (2159 of 2159 ops, 1 DispatchDelegate node); first compile 65.2 s; litert/results/2026-09-29-2349-galaxy-s26-litert2.2.0-decide-en_s256_fp32-npu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -491,7 +491,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "graph bytes of 2026-09-29: 140/140 rows argmax identical, max |dp| 0.0000, 140/140 rounded answers identical; 234.5 ms per question at thermal status 2 (127 ms on 2026-09-21 on the earlier bytes); 2159 of 2159 nodes on LITERT_CL; litert/results/2026-09-29-2352-RFGL80R6A6H-litert2.2.0-decide-en_s256_fp32-gpu.log",
+              "note": "graph bytes of 2026-09-29: 140/140 rows argmax identical, max |dp| 0.0000, 140/140 rounded answers identical; 234.5 ms per question at thermal status 2 (127 ms on 2026-09-21 on the earlier bytes); 2159 of 2159 nodes on LITERT_CL; litert/results/2026-09-29-2352-galaxy-s26-litert2.2.0-decide-en_s256_fp32-gpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -616,7 +616,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "209/209 rows; 442 ms per question; litert/results/2026-09-21-1443-RFGL80R6A6H-litert2.2.0-decide-en_s512_fp32-gpu.log",
+              "note": "209/209 rows; 442 ms per question; litert/results/2026-09-21-1443-galaxy-s26-litert2.2.0-decide-en_s512_fp32-gpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",
@@ -738,7 +738,7 @@
             {
               "level": "PUBLISHER_TESTED",
               "result": "PASS",
-              "note": "30/30 rows, max |dp| 0.0005; 1326 ms per question; litert/results/2026-09-21-1417-RFGL80R6A6H-litert2.2.0-decide-en_s512_wfp16-cpu.log",
+              "note": "30/30 rows, max |dp| 0.0005; 1326 ms per question; litert/results/2026-09-21-1417-galaxy-s26-litert2.2.0-decide-en_s512_wfp16-cpu.log",
               "device": "SM-S942Q (Galaxy S26)",
               "os_build": "BP4A.251205.006.S942QOPS1AZF2",
               "runtime": "litert 2.2.0",

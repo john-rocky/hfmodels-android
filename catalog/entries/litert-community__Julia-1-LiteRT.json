@@ -83,7 +83,7 @@
               {
                 "level": "PUBLISHER_TESTED",
                 "result": "PASS",
-                "note": "2,065/2,065 rows argmax identical to the publisher's runtime, max |dp| 0.0077 (float16 table); 114 ms per question (median, warm); litert/results/2026-09-30-1102-RFGL80R6A6H-litert2.2.0-decide-julia1-s512_fp32-gpu.log",
+                "note": "2,065/2,065 rows argmax identical to the publisher's runtime, max |dp| 0.0077 (float16 table); 114 ms per question (median, warm); litert/results/2026-09-30-1102-galaxy-s26-litert2.2.0-decide-julia1-s512_fp32-gpu.log",
                 "device": "SM-S942Q (Galaxy S26)",
                 "os_build": "BP4A.251205.006.S942QOPS1AZF2",
                 "runtime": "litert 2.2.0",
@@ -117,7 +117,7 @@
               {
                 "level": "PUBLISHER_TESTED",
                 "result": "PASS",
-                "note": "300/300 rows argmax identical, max |dp| 0.0049; 256 ms per question (median, 4 threads); litert/results/2026-09-30-1118-RFGL80R6A6H-litert2.2.0-decide-julia1-s512_fp32-cpu.log",
+                "note": "300/300 rows argmax identical, max |dp| 0.0049; 256 ms per question (median, 4 threads); litert/results/2026-09-30-1118-galaxy-s26-litert2.2.0-decide-julia1-s512_fp32-cpu.log",
                 "device": "SM-S942Q (Galaxy S26)",
                 "os_build": "BP4A.251205.006.S942QOPS1AZF2",
                 "runtime": "litert 2.2.0",
@@ -218,7 +218,7 @@
               {
                 "level": "PUBLISHER_TESTED",
                 "result": "PASS",
-                "note": "2,100/2,100 rows argmax identical, max |dp| 0.0077; 292 ms per question (median, warm); litert/results/2026-09-30-1106-RFGL80R6A6H-litert2.2.0-decide-julia1-s1024_fp32-gpu.log",
+                "note": "2,100/2,100 rows argmax identical, max |dp| 0.0077; 292 ms per question (median, warm); litert/results/2026-09-30-1106-galaxy-s26-litert2.2.0-decide-julia1-s1024_fp32-gpu.log",
                 "device": "SM-S942Q (Galaxy S26)",
                 "os_build": "BP4A.251205.006.S942QOPS1AZF2",
                 "runtime": "litert 2.2.0",

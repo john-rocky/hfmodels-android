@@ -28,7 +28,7 @@ TOUT=${TAKES_OUT_DIR:-$K/out/takes_r3}
 PHASE=${PHASE:-A}
 TAKES=(${=${TAKES:-t1:q01_a.wav t2:q01_a.wav,q13_a.wav}})
 GO_WAIT_S=${GO_WAIT_S:-600}
-S=RFGL80R6A6H
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL to the adb serial of the phone}
 P=com.mlboydaisuke.eg2demo
 [[ $PHASE == A || $PHASE == B ]] || { echo "PHASE must be A or B"; exit 1; }
 [[ -n ${ADB_SHIM:-} ]] && source $ADB_SHIM

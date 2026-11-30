@@ -44,13 +44,13 @@
 #   usage: K/scripts/gate.sh <steps...>    env: GAP_MS (300), DONE_LIMIT_S (900), READY_LIMIT_S (600), STALL_S (240),
 #                                               KEEP_FILES (0), SOFT_S (1500), HARD_S (1680), PUSH_MODE (all|missing),
 #                                               SHOTS_BACKEND (gpu|npu), SHOTS_READY_ONLY (0)
-# Dry run without a phone: ADB_SHIM=K/scripts/dryrun_adb_shim.zsh OUT_DIR=<dir> HOLD_FILE=<fake hold> MODELS_DIR=<dir>
+# Dry run without a phone: ANDROID_SERIAL=DRYRUN-SERIAL ADB_SHIM=K/scripts/dryrun_adb_shim.zsh OUT_DIR=<dir> HOLD_FILE=<fake hold> MODELS_DIR=<dir>
 #   DRY_FAST=1 gate.sh <steps...>
 # Every adb call goes through dev() (grep the file for a bare adb before a run).
 set -u
 HERE=${0:A:h}
 K=${HERE:h}
-S=RFGL80R6A6H
+S=${ANDROID_SERIAL:?set ANDROID_SERIAL to the adb serial of the phone}
 P=com.mlboydaisuke.eg2demo
 ACT=.MainActivity
 TAG=Eg2Demo

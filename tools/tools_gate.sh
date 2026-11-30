@@ -19,9 +19,10 @@ LLM="${1:?repo id}"; VARIANT="${2:?variant}"; BACKEND="${3:?backend}"; FORMAT="$
 MODEL="${LLM#*/}"; TAG="tools${GATE_TAG:+-$GATE_TAG}"
 OUT="$ROOT/litertlm/results"; mkdir -p "$OUT"
 DEV=$(adb shell getprop ro.product.model | tr -d '\r')
-LOG="$OUT/$(date +%Y-%m-%d-%H%M)-$ANDROID_SERIAL-litertlm$(grep '^litertlmVersion=' "$ROOT/gradle.properties" | cut -d= -f2)-$TAG-$MODEL-$VARIANT-$BACKEND-$FORMAT.log"
+case "$DEV" in SM-S942*) PHONE=galaxy-s26 ;; *) PHONE=$(printf '%s' "$DEV" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9][^a-z0-9]*/-/g' -e 's/^-//' -e 's/-$//') ;; esac; PHONE=${PHONE:-unknown-phone}   # the record is named after the phone, never its serial
+LOG="$OUT/$(date +%Y-%m-%d-%H%M)-$PHONE-litertlm$(grep '^litertlmVersion=' "$ROOT/gradle.properties" | cut -d= -f2)-$TAG-$MODEL-$VARIANT-$BACKEND-$FORMAT.log"
 {
-  echo "# hfmodels tools device gate  date=$(date -u +%FT%TZ) serial=$ANDROID_SERIAL device=$DEV build=$(adb shell getprop ro.build.display.id | tr -d '\r') android=$(adb shell getprop ro.build.version.release | tr -d '\r')"
+  echo "# hfmodels tools on-device test  date=$(date -u +%FT%TZ) serial=<serial> device=$DEV build=$(adb shell getprop ro.build.display.id | tr -d '\r') android=$(adb shell getprop ro.build.version.release | tr -d '\r')"
   echo "# git=$(git -C "$ROOT" rev-parse --short HEAD) test=ToolsDeviceTest llm=$LLM variant=$VARIANT backend=$BACKEND format=$FORMAT extra=$* thermal=$(adb shell dumpsys thermalservice | grep -m1 'Thermal Status' | tr -d '\r') battery_level=$(adb shell dumpsys battery | grep -m1 'level' | tr -d '\r' | tr -s ' ') battery_temp_x10C=$(adb shell dumpsys battery | grep -m1 'temperature' | tr -d '\r' | tr -s ' ') screen=$(adb shell dumpsys power | grep -m1 'mWakefulness=' | tr -d '\r' | tr -s ' ')"
 } | tee "$LOG"
 cd "$ROOT"
