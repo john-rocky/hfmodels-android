@@ -2,9 +2,9 @@
 
 Take a photo, pick one or tap an example, type a question about it, and watch the answer arrive: a vision-language model reads the photo on the phone and answers in text, and the line under the answer says when its first token came, how fast the rest followed, on which backend, and whether the load before it made any network request. The model is [`litert-community/MiniCPM-V-4.7-1B`](https://huggingface.co/litert-community/MiniCPM-V-4.7-1B) through LiteRT-LM: the `vl_int8` file (2,210,907,248 bytes; decoder and vision encoder on the GPU) on a phone with 10 GiB of memory or more, the `vl_int8vis` file (1,698,202,736 bytes; int8 vision encoder, CPU) below that.
 
-## Find in a photo
+## Find in photo
 
-The app installs a second icon, "Find in a photo". It opens a photo of a cluttered desk: type what you need, for example "headphones" or "something for my dry hands", and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
+The app installs a second icon, "Find in photo". It opens a photo of a cluttered desk: type what you need, for example "headphones" or "something for my dry hands", and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
 
 Install the APK from [Releases](https://github.com/john-rocky/hfmodels-android/releases), or build it from a clone:
 
@@ -191,4 +191,4 @@ If a URL stops serving the same bytes, the script says so and writes nothing; th
 
 ## License
 
-The sample's code is Apache-2.0, as the SDK. The model keeps its own license (Apache-2.0, named in its descriptor). The example photos are CC0 1.0. The desk photo of Find in a photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of every photo the find screen can open.
+The sample's code is Apache-2.0, as the SDK. The model keeps its own license (Apache-2.0, named in its descriptor). The example photos are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of every photo the find screen can open.
