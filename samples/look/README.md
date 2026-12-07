@@ -4,7 +4,7 @@ Take a photo, pick one or tap an example, type a question about it, and watch th
 
 ## Find in photo
 
-The app installs a second icon, "Find in photo". It opens a photo of a cluttered desk: type what you need, for example "something for my dry hands", and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
+The "Find in photo" icon opens a photo of a cluttered desk: type what you need, for example "something for my dry hands", and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
 
 Install the APK from [Releases](https://github.com/john-rocky/hfmodels-android/releases), or build it from a clone:
 
@@ -15,7 +15,7 @@ python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scene
 
 These files need LiteRT-LM 0.20; the SDK's default pin is 0.19.1, hence the flag. In a build with the flag, the other icon's MiniCPM-V files stop at `RUNTIME_VERSION_MISMATCH`: build without it for that screen.
 
-Tested on a Pixel 8a on 2026-12-08 with the release APK: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; a tap on the photo opened the photo picker.
+Tested on a Pixel 8a on 2026-12-08 with the release APK: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; the 3B drew a box on the radio for "something to hear the news"; a photo picked from the phone's gallery got a box on the car key for "car key".
 
 ## Run it
 
@@ -191,4 +191,4 @@ If a URL stops serving the same bytes, the script says so and writes nothing; th
 
 ## License
 
-The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of every photo the find screen can open.
+The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos of the question screen are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of every photo it puts into the app.

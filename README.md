@@ -107,7 +107,7 @@ On a Galaxy S26 in airplane mode, with LiteRT-LM 0.16.1, the first sound came 2.
 
 ## Samples
 
-Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Find in photo also comes as a signed APK on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
+Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Find in photo also comes as an APK on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
 
 | To try | Open | What it does |
 |---|---|---|
@@ -115,7 +115,7 @@ Each sample installs from a clone with Gradle, for example `./gradlew :samples:v
 | Voice | [`samples/voice`](samples/voice) | Ask by voice to set an alarm or a timer, offline |
 | Translation | [`samples/translate`](samples/translate) | French or Spanish speech to an English voice, and English speech back as text |
 | Photo questions | [`samples/ask`](samples/ask) | Ask about your photo and pick from two to five options |
-| Find in photo | [`samples/look`](samples/look#find-in-photo) | Say what you need and a model boxes it in the photo |
+| Find in photo | [`samples/look`](samples/look#find-in-photo) | Type what you need and a model boxes it in the photo |
 | Photo search | [`samples/eg2search`](samples/eg2search) | Say what is in a photo and find it in your album |
 | Sorting a chat | [`samples/promises`](samples/promises) | Sorts a conversation into promises, requests and plans |
 | Classify text | [`samples/decide`](samples/decide) | Four demo screens that show how long each decision took |
