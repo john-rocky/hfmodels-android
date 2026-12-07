@@ -108,9 +108,7 @@ class SceneActivity : ComponentActivity() {
         setContentView(layout(intent.getStringExtra("hint") ?: if (kind == "find") "What do you need?" else "Ask about this photo"))
         // Opened from the launcher ("Find" icon): a bundled photo to start from; a tap on it picks your own.
         val standalone = intent.getStringExtra("photo") == null && intent.getStringExtra("model") == null
-        if (standalone) {
-            result.text = "Tap the photo to use your own"; result.textSize = 16f; result.visibility = View.VISIBLE
-        }
+
         val photo = intent.getStringExtra("photo") ?: if (standalone) "scenes/desk.jpg" else null
         // `--es crop x1,y1,x2,y2`: fractions of the photo to keep (a framing of a bundled photo), before the model sees it.
         val crop = intent.getStringExtra("crop")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.takeIf { it.size == 4 }
@@ -191,6 +189,10 @@ class SceneActivity : ComponentActivity() {
             photoName = name
             spotlight.setPhoto(shown)
             result.visibility = View.GONE
+            // Opened from the launcher: say once how to use your own photo.
+            if (intent.getStringExtra("photo") == null && intent.getStringExtra("model") == null && name == "desk.jpg") {
+                result.text = "Tap the photo to use your own"; result.textSize = 16f; result.visibility = View.VISIBLE
+            }
             // A new photo needs a new conversation on a model that has held none (Looker's rule).
             if (looker.heldConversation) { ready = false; scope.launch { prepare() } }
         }
@@ -230,7 +232,7 @@ class SceneActivity : ComponentActivity() {
                 val boxes = if (kind == "find") Boxes.parse(reply.text) else emptyList()
                 if (kind == "find") {
                     spotlight.reveal(boxes)
-                    result.text = if (boxes.isEmpty()) "Not found · ${secs(ms)}" else "Found in ${secs(ms)}"
+                    result.text = if (boxes.isEmpty()) "Not found · ${secs(ms)}" else "Found · ${secs(ms)} on the phone"
                     result.visibility = View.VISIBLE
                     // `--es endline <text>`: once the find has settled, the line under the input grows into it.
                     val end = intent.getStringExtra("endline")?.replace("\\n", "\n")
@@ -304,7 +306,11 @@ class SceneActivity : ComponentActivity() {
             setPadding(dp(20f).toInt(), dp(44f).toInt(), dp(20f).toInt(), dp(12f).toInt())
         }
         top = TextView(this).apply {
-            setTextColor(Color.argb(200, 255, 255, 255)); textSize = 15f
+            // The model's name is what changes from one find to the next: large enough to read in a feed.
+            setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; maxLines = 1; gravity = Gravity.CENTER_VERTICAL
+            // One line: up to 21 sp, smaller when the model and device name would wrap beside the chip.
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this, 12, 21, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
             // A tap on the model name picks another model (the screen starts again with it).
             setOnClickListener { v ->
                 if (job?.isActive == true) return@setOnClickListener
@@ -324,7 +330,7 @@ class SceneActivity : ComponentActivity() {
             setPadding(dp(12f).toInt(), dp(4f).toInt(), dp(12f).toInt(), dp(4f).toInt())
             background = GradientDrawable().apply { cornerRadius = dp(14f); setColor(Color.WHITE) }
         }
-        bar.addView(top, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(top, LinearLayout.LayoutParams(0, dp(30f).toInt(), 1f)) // fixed height: auto-size needs one
         bar.addView(offline)
         column.addView(bar)
         column.addView(spotlight, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))

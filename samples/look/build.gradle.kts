@@ -27,12 +27,17 @@ android {
             // R8 on: the SDK's consumer rules carry every keep the runtime needs.
             isMinifyEnabled = true
             signingConfig = signingConfigs.getByName("debug")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        // Both screens are ComponentActivity, not FragmentActivity: the Fragment version this check asks for
+        // (registerForActivityResult on Fragment < 1.3.0) does not apply, and release builds stop on it.
+        disable += "InvalidFragmentVersionForActivityResult"
     }
     testOptions {
         unitTests.all { it.testLogging { events("passed", "failed"); showStandardStreams = true } }

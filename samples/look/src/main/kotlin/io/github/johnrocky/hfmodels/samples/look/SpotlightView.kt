@@ -40,7 +40,7 @@ class SpotlightView(context: Context) : View(context) {
     }
     private val tagBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
     private val tagText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.BLACK; textSize = 18f * density; typeface = Typeface.DEFAULT_BOLD
+        color = Color.BLACK; textSize = 30f * density; typeface = Typeface.DEFAULT_BOLD
     }
     private val scanPaint = Paint().apply { color = Color.argb(70, 255, 214, 10) }
     private val scanEdge = Paint().apply { color = Color.rgb(255, 214, 10); strokeWidth = 3f * resources.displayMetrics.density }
@@ -164,7 +164,12 @@ class SpotlightView(context: Context) : View(context) {
             canvas.drawRoundRect(r, 10f * density, 10f * density, stroke)
             if (progress >= 1f) {
                 val label = boxes[i].label.ifBlank { "found" }
-                val pad = 8f * density
+                val pad = 10f * density
+                // The label is the model's output: 30 sp so it reads at a phone's width in a feed, smaller only
+                // when a long one would not fit across the view.
+                tagText.textSize = 30f * density
+                val room = width - 2 * pad - 8f * density
+                if (tagText.measureText(label) > room) tagText.textSize *= room / tagText.measureText(label)
                 val tw = tagText.measureText(label)
                 val th = tagText.textSize
                 val top = if (r.top - th - 2 * pad >= 0f) r.top - th - 2 * pad else r.bottom
