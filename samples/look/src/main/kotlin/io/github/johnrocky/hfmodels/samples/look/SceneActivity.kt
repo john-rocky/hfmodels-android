@@ -52,6 +52,8 @@ import java.util.Locale
  *
  * The photo fills the screen; a tap on it opens the system photo picker. The top line names the model and says
  * "Offline" while the phone is in airplane mode. While the model works, the line under the photo counts the seconds.
+ * Opened from the launcher (the "Find" icon, no extras) it starts on a bundled photo with LFM2.5-VL-450M; a tap on
+ * the model name picks another LFM2.5-VL model, and the first load of each downloads it from the Hub.
  * `--es footer <text>` adds one small line under the input; `--es endline <text>` replaces it, larger, once a find
  * has settled. `--es device <name>` names the phone in the top line.
  *
@@ -103,9 +105,13 @@ class SceneActivity : ComponentActivity() {
             else -> BackendPolicy.RequireProfile(b)
         }
         looker.network = if (intent.getStringExtra("network") == "offline") NetworkPolicy.Offline else null
-        setContentView(layout(intent.getStringExtra("hint") ?: if (kind == "find") "What are you looking for?" else "Ask about this photo"))
-
-        val photo = intent.getStringExtra("photo")
+        setContentView(layout(intent.getStringExtra("hint") ?: if (kind == "find") "What do you need?" else "Ask about this photo"))
+        // Opened from the launcher ("Find" icon): a bundled photo to start from; a tap on it picks your own.
+        val standalone = intent.getStringExtra("photo") == null && intent.getStringExtra("model") == null
+        if (standalone) {
+            result.text = "Tap the photo to use your own"; result.textSize = 16f; result.visibility = View.VISIBLE
+        }
+        val photo = intent.getStringExtra("photo") ?: if (standalone) "scenes/desk.jpg" else null
         // `--es crop x1,y1,x2,y2`: fractions of the photo to keep (a framing of a bundled photo), before the model sees it.
         val crop = intent.getStringExtra("crop")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.takeIf { it.size == 4 }
         if (photo != null) loadPhoto(photo.substringAfterLast('/'), display = {
@@ -134,7 +140,16 @@ class SceneActivity : ComponentActivity() {
 
     private suspend fun prepare() {
         ready = false
-        top.text = "${lookModel.repo.substringAfter('/')} · getting ready…"
+        val name = lookModel.repo.substringAfter('/')
+        top.text = "$name · getting ready…"
+        looker.onEvent = { e ->
+            when (e) {
+                is io.github.johnrocky.hfmodels.LoadEvent.DownloadStarted -> top.text = "$name · downloading ${mb(e.totalBytes)} (first run)"
+                is io.github.johnrocky.hfmodels.LoadEvent.Downloading -> top.text = "$name · downloading ${mb(e.bytes)} / ${mb(e.totalBytes)}"
+                is io.github.johnrocky.hfmodels.LoadEvent.Verifying -> top.text = "$name · checking the file…"
+                else -> {}
+            }
+        }
         try {
             looker.prepare()
         } catch (t: Throwable) {
@@ -189,6 +204,7 @@ class SceneActivity : ComponentActivity() {
         val prompt = if (kind == "find") Boxes.prompt(text) else text
         spotlight.clearBoxes()
         result.visibility = View.GONE
+        result.textSize = if (kind == "find") 26f else 22f
         send.alpha = 0.4f
         job = scope.launch {
             spotlight.scan(true)
@@ -271,6 +287,8 @@ class SceneActivity : ComponentActivity() {
         return Photo(bytes, w, h, p.sourceWidth, p.sourceHeight)
     }
 
+    private fun mb(bytes: Long): String = if (bytes <= 0) "?" else String.format(Locale.US, "%.0f MB", bytes / 1e6)
+
     private fun secs(ms: Double) = String.format(Locale.US, "%.1f s", ms / 1000.0)
 
     private fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics)
@@ -285,7 +303,22 @@ class SceneActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(20f).toInt(), dp(44f).toInt(), dp(20f).toInt(), dp(12f).toInt())
         }
-        top = TextView(this).apply { setTextColor(Color.argb(200, 255, 255, 255)); textSize = 15f }
+        top = TextView(this).apply {
+            setTextColor(Color.argb(200, 255, 255, 255)); textSize = 15f
+            // A tap on the model name picks another model (the screen starts again with it).
+            setOnClickListener { v ->
+                if (job?.isActive == true) return@setOnClickListener
+                val menu = android.widget.PopupMenu(this@SceneActivity, v)
+                val choices = LookModels.ALL.filter { it.id.startsWith("lfm2.5-vl") }
+                choices.forEachIndexed { i, m -> menu.menu.add(0, i, i, m.repo.substringAfter('/')) }
+                menu.setOnMenuItemClickListener { item ->
+                    val next = android.content.Intent(intent).putExtra("model", choices[item.itemId].id)
+                    if (intent.getStringExtra("photo") == null) next.putExtra("photo", "scenes/desk.jpg")
+                    finish(); startActivity(next); true
+                }
+                menu.show()
+            }
+        }
         offline = TextView(this).apply {
             text = "✈  Offline"; setTextColor(Color.BLACK); textSize = 14f; typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(12f).toInt(), dp(4f).toInt(), dp(12f).toInt(), dp(4f).toInt())

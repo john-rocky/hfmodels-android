@@ -25,6 +25,17 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- A second launcher icon that opens the find screen on its own (no extras): see SceneActivity.kt. -->
+        <activity-alias
+            android:name=".FindLauncher"
+            android:targetActivity=".SceneActivity"
+            android:label="@string/find_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.photos"
