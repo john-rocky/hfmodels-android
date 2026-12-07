@@ -191,4 +191,4 @@ If a URL stops serving the same bytes, the script says so and writes nothing; th
 
 ## License
 
-The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos of the question screen are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of every photo it puts into the app.
+The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos of the question screen are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, CC BY-SA 2.0; `tools/scenes.json` lists the source and license of each Find in photo image.
