@@ -3,6 +3,61 @@
   "assets_dir": "scenes",
   "examples": [
     {
+      "id": "desk",
+      "file": "desk.jpg",
+      "shows": "a cluttered office desk: a monitor, folders and yellow legal pads, lotion bottles, a radio, headphones, a tape dispenser and a small dark-red stapler",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Messy_desk.jpg/1280px-Messy_desk.jpg",
+      "bytes": 252196,
+      "sha256": "99e5c9ddfad9aefa500bf8c3d7c98b2cc8ae0d820de8e704a2d6b73cfb21ff20",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Messy_desk.jpg",
+      "license": "CC BY-SA 2.0",
+      "creator": "Sugar Pond"
+    },
+    {
+      "id": "lizard",
+      "file": "lizard.jpg",
+      "shows": "rocks in pink and tan; a small lizard lies in a crack in the middle, the same colour as the stone",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Lizard_camouflage_stoon.jpg/1280px-Lizard_camouflage_stoon.jpg",
+      "bytes": 509562,
+      "sha256": "402183bcf3196909fd089ea700c74636555a9c6985fe5fdd5d8322fc3e3eab83",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Lizard_camouflage_stoon.jpg",
+      "license": "CC BY-SA 4.0",
+      "creator": "SeyedMirza"
+    },
+    {
+      "id": "frog",
+      "file": "frog.jpg",
+      "shows": "a pond covered in duckweed; only a frog's eye and snout show above it",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/A_Well_Camouflaged_Frog_%287526391648%29.jpg/1280px-A_Well_Camouflaged_Frog_%287526391648%29.jpg",
+      "bytes": 367087,
+      "sha256": "d2d048c90eec36a1740560cf5ae9cef55e9e0b48c8952b22be694891947a9010",
+      "source_page": "https://commons.wikimedia.org/wiki/File:A_Well_Camouflaged_Frog_(7526391648).jpg",
+      "license": "CC BY 2.0",
+      "creator": "Ken and Nyetta"
+    },
+    {
+      "id": "owl",
+      "file": "owl.jpg",
+      "shows": "a cottonwood trunk; a great horned owl sits against the bark, the same pattern as the tree",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Camouflaged_Great_Horned_Owl_%2846615964685%29.jpg/1280px-Camouflaged_Great_Horned_Owl_%2846615964685%29.jpg",
+      "bytes": 1067853,
+      "sha256": "07fecab1c513330f79ad6c3ffa5f5e3898d5212581ce6ff2e8c10948148c23e2",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Camouflaged_Great_Horned_Owl_(46615964685).jpg",
+      "license": "Public domain",
+      "creator": "Great Sand Dunes National Park and Preserve"
+    },
+    {
+      "id": "cat",
+      "file": "cat.jpg",
+      "shows": "a fallen tree trunk in dense green undergrowth; a tabby cat lies in the leaves above the trunk, hard to see",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Cat_Hiding_In_Vegetation_%28230644353%29.jpeg",
+      "bytes": 520927,
+      "sha256": "a94dda459555bd8a3d64e6a86fd91c703c93356bdf1ddea909b7d5d8c39be515",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Cat_Hiding_In_Vegetation_(230644353).jpeg",
+      "license": "CC0",
+      "creator": "James Glen"
+    },
+    {
       "id": "keys",
       "file": "keys.jpg",
       "shows": "a café table in London: a flat white, glasses, a napkin and a Mercedes car key at the front edge",
@@ -12,6 +67,17 @@
       "source_page": "https://commons.wikimedia.org/wiki/File:Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table,_London_(Tripyana).jpg",
       "license": "CC BY 4.0",
       "creator": "Mam16600 for Tripyana (tripyana.com)"
+    },
+    {
+      "id": "office",
+      "file": "office.jpg",
+      "shows": "an office in the middle of a move: stacked cardboard boxes, chairs, a printer on a cabinet, monitors in front",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Messy_office_%28room%29.jpg/1280px-Messy_office_%28room%29.jpg",
+      "bytes": 299907,
+      "sha256": "2b719e3cb4aaa62987ad1f46c63d41882a3ea0ed5e40a96947d25941c382417f",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Messy_office_(room).jpg",
+      "license": "CC0",
+      "creator": "OboeBlanket"
     },
     {
       "id": "dorm",

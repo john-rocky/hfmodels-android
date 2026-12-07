@@ -51,7 +51,9 @@ import java.util.Locale
  * - `ask`: the line is a question; the answer streams into a large card under the photo.
  *
  * The photo fills the screen; a tap on it opens the system photo picker. The top line names the model and says
- * "Offline" while the phone is in airplane mode. Nothing else is on the screen.
+ * "Offline" while the phone is in airplane mode. While the model works, the line under the photo counts the seconds.
+ * `--es footer <text>` adds one small line under the input; `--es endline <text>` replaces it, larger, once a find
+ * has settled. `--es device <name>` names the phone in the top line.
  *
  *     adb shell am start -n io.github.johnrocky.hfmodels.samples.look/.SceneActivity \
  *         --es model lfm2.5-vl-450m --es kind find --es photo scenes/keys.jpg --es hint "What are you looking for?" \
@@ -104,7 +106,16 @@ class SceneActivity : ComponentActivity() {
         setContentView(layout(intent.getStringExtra("hint") ?: if (kind == "find") "What are you looking for?" else "Ask about this photo"))
 
         val photo = intent.getStringExtra("photo")
-        if (photo != null) loadPhoto(photo.substringAfterLast('/')) { PhotoImport.loadAsset(assets, photo) }
+        // `--es crop x1,y1,x2,y2`: fractions of the photo to keep (a framing of a bundled photo), before the model sees it.
+        val crop = intent.getStringExtra("crop")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.takeIf { it.size == 4 }
+        if (photo != null) loadPhoto(photo.substringAfterLast('/'), display = {
+            // The screen draws the bundled photo at its own size (sharp when zoomed); the model gets the scaled bytes.
+            val full = assets.open(photo).use { BitmapFactory.decodeStream(it) }
+            if (crop == null) full else cropBitmap(full, crop)
+        }) {
+            val p = PhotoImport.loadAsset(assets, photo)
+            if (crop == null) p else cropped(p, crop)
+        }
         scope.launch { prepare() }
     }
 
@@ -131,7 +142,8 @@ class SceneActivity : ComponentActivity() {
         }
         ready = true
         val i = looker.model?.info
-        top.text = "${lookModel.repo.substringAfter('/')} · on this phone"
+        // `--es device <name>`: name the phone in the top line ("on a Pixel 8a") instead of "on this phone".
+        top.text = "${lookModel.repo.substringAfter('/')} · " + (intent.getStringExtra("device")?.let { "on a $it" } ?: "on this phone")
         Log.i(TAG, "READY model=${lookModel.id} profile=${i?.profileId} load_ms=${looker.loadMs} open_ms=${looker.openMs} " +
             "commit=${i?.commit?.take(8)} runtime=${i?.runtimeVersion} components=${i?.components?.entries?.joinToString(",") { "${it.key}=${it.value.initialized}" }} airplane=${airplane()}")
         if (intent.getBooleanExtra("autoplay", false)) autoplay()
@@ -151,14 +163,18 @@ class SceneActivity : ComponentActivity() {
         }
     }
 
-    private fun loadPhoto(name: String, load: () -> Photo) {
+    private var footerView: TextView? = null
+
+    private fun loadPhoto(name: String, display: (() -> android.graphics.Bitmap)? = null, load: () -> Photo) {
         scope.launch {
-            val p = try { withContext(Dispatchers.IO) { load() } } catch (t: Throwable) {
+            val (p, shown) = try {
+                withContext(Dispatchers.IO) { load().let { it to (display?.invoke() ?: BitmapFactory.decodeByteArray(it.bytes, 0, it.bytes.size)) } }
+            } catch (t: Throwable) {
                 top.text = "Could not read the photo: ${t.message}"; return@launch
             }
             picture = Picture(p.bytes)
             photoName = name
-            spotlight.setPhoto(BitmapFactory.decodeByteArray(p.bytes, 0, p.bytes.size))
+            spotlight.setPhoto(shown)
             result.visibility = View.GONE
             // A new photo needs a new conversation on a model that has held none (Looker's rule).
             if (looker.heldConversation) { ready = false; scope.launch { prepare() } }
@@ -176,8 +192,16 @@ class SceneActivity : ComponentActivity() {
         send.alpha = 0.4f
         job = scope.launch {
             spotlight.scan(true)
-            if (kind == "ask") { result.text = ""; result.visibility = View.VISIBLE }
             val t0 = SystemClock.elapsedRealtimeNanos()
+            // While the model works, a live clock on the app's own time, so the wait reads as work and not as a freeze.
+            val ticker = if (kind == "find") scope.launch {
+                result.visibility = View.VISIBLE
+                while (true) {
+                    result.text = "Looking… " + secs((SystemClock.elapsedRealtimeNanos() - t0) / 1e6)
+                    delay(100)
+                }
+            } else null
+            if (kind == "ask") { result.text = ""; result.visibility = View.VISIBLE }
             try {
                 // A further question about the same photo would be a text-only turn; a scene asks once per photo.
                 if (looker.heldConversation) looker.prepare()
@@ -185,15 +209,27 @@ class SceneActivity : ComponentActivity() {
                     if (kind == "ask") runOnUiThread { result.append(piece) }
                 }
                 val ms = (SystemClock.elapsedRealtimeNanos() - t0) / 1e6
+                ticker?.cancel()
                 spotlight.scan(false)
                 val boxes = if (kind == "find") Boxes.parse(reply.text) else emptyList()
                 if (kind == "find") {
                     spotlight.reveal(boxes)
                     result.text = if (boxes.isEmpty()) "Not found · ${secs(ms)}" else "Found in ${secs(ms)}"
                     result.visibility = View.VISIBLE
+                    // `--es endline <text>`: once the find has settled, the line under the input grows into it.
+                    val end = intent.getStringExtra("endline")?.replace("\\n", "\n")
+                    val f = footerView
+                    if (end != null && f != null && boxes.isNotEmpty()) scope.launch {
+                        delay(1700)
+                        f.animate().alpha(0f).setDuration(150).withEndAction {
+                            f.text = end; f.textSize = 19f; f.setTypeface(f.typeface, android.graphics.Typeface.BOLD)
+                            f.setTextColor(Color.WHITE); f.animate().alpha(1f).setDuration(250).start()
+                        }.start()
+                    }
                 }
                 record(text, prompt, reply, boxes, ms)
             } catch (t: Throwable) {
+                ticker?.cancel()
                 spotlight.scan(false)
                 result.text = Looker.describe(t); result.visibility = View.VISIBLE
                 Log.e(TAG, "FAILED ${Looker.describe(t)}")
@@ -218,6 +254,21 @@ class SceneActivity : ComponentActivity() {
             .put("boxes", JSONArray().apply { boxes.forEach { put(JSONObject().put("label", it.label).put("bbox", JSONArray(listOf(it.x1, it.y1, it.x2, it.y2)))) } })
         File(getExternalFilesDir(null), "scene-result-$epoch.json").writeText(o.toString(1))
         Log.i(TAG, "DONE ${o}")
+    }
+
+    private fun cropBitmap(src: android.graphics.Bitmap, c: List<Float>): android.graphics.Bitmap {
+        val x = (c[0] * src.width).toInt().coerceIn(0, src.width - 1)
+        val y = (c[1] * src.height).toInt().coerceIn(0, src.height - 1)
+        val w = ((c[2] - c[0]) * src.width).toInt().coerceIn(1, src.width - x)
+        val h = ((c[3] - c[1]) * src.height).toInt().coerceIn(1, src.height - y)
+        return android.graphics.Bitmap.createBitmap(src, x, y, w, h)
+    }
+
+    private fun cropped(p: Photo, c: List<Float>): Photo {
+        val out = cropBitmap(BitmapFactory.decodeByteArray(p.bytes, 0, p.bytes.size), c)
+        val w = out.width; val h = out.height
+        val bytes = java.io.ByteArrayOutputStream().also { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, PhotoImport.QUALITY, it) }.toByteArray()
+        return Photo(bytes, w, h, p.sourceWidth, p.sourceHeight)
     }
 
     private fun secs(ms: Double) = String.format(Locale.US, "%.1f s", ms / 1000.0)
@@ -272,6 +323,17 @@ class SceneActivity : ComponentActivity() {
         column.addView(pill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             setMargins(dp(16f).toInt(), dp(8f).toInt(), dp(16f).toInt(), dp(36f).toInt())
         })
+        // `--ez zoom true`: after the box lands, move in on it (one box only).
+        spotlight.zoomOnReveal = intent.getBooleanExtra("zoom", false)
+        // `--es footer <text>`: one small line under the input (where to get the app), off by default.
+        intent.getStringExtra("footer")?.let { f ->
+            (column.getChildAt(column.childCount - 1).layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(10f).toInt()
+            footerView = TextView(this).apply {
+                text = f; textSize = 14f; setTextColor(Color.argb(170, 255, 255, 255)); gravity = Gravity.CENTER
+                setPadding(dp(12f).toInt(), 0, dp(12f).toInt(), dp(30f).toInt())
+            }
+            column.addView(footerView)
+        }
         root.addView(column)
         return root
     }
