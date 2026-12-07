@@ -13,7 +13,7 @@ python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scene
 ./gradlew :samples:look:installDebug -PlitertlmVersion=0.20.1
 ```
 
-These files need LiteRT-LM 0.20; the SDK's default pin is 0.19.1, hence the flag.
+These files need LiteRT-LM 0.20; the SDK's default pin is 0.19.1, hence the flag. In a build with the flag, the other icon's MiniCPM-V files stop at `RUNTIME_VERSION_MISMATCH`: build without it for that screen.
 
 Tested on a Pixel 8a on 2026-12-08 with the release APK: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; a tap on the photo opened the photo picker.
 
