@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release APK is the Find in photo app: LiteRT-LM 0.20.1, which the MiniCPM-V-4.7-1B files of the question
+     screen do not declare (RUNTIME_VERSION_MISMATCH on a Pixel 8a, 2026-12-08). That screen keeps its launcher icon
+     in debug builds only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name=".MainActivity" tools:node="merge">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+    </application>
+</manifest>
