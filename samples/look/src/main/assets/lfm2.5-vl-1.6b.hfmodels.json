@@ -1,0 +1,101 @@
+{
+  "model_id": "litert-community/LFM2.5-VL-1.6B",
+  "model_commit": "0397c599e431e6665339a911cc7d7619b4c4febd",
+  "gated": false,
+  "path": "catalog/entries/litert-community__LFM2.5-VL-1.6B.json",
+  "provenance": "Sample-local descriptor for samples/look. One file of the repo: the int4 text decoder exported with GPU composites for LiteRT-LM 0.20, with the vision graphs that keep the 2x2 pixel-unshuffle inside the encoder (the whole picture reaches the model). The vision encoder runs on the CPU in every profile, as in the catalog's entry for this repo; the language graph runs on the GPU in the gpu profile.",
+  "descriptor": {
+    "schema_version": 1,
+    "model_id": "litert-community/LFM2.5-VL-1.6B",
+    "tasks": [
+      "chat"
+    ],
+    "default_variant": "int4_fixB_v0200",
+    "license": {
+      "id": "lfm-1.0",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE"
+    },
+    "variants": [
+      {
+        "id": "int4_fixB_v0200",
+        "runtime": "litert_lm",
+        "handler": {
+          "id": "litertlm.conversation",
+          "abi": 1
+        },
+        "runtime_range": {
+          "min_inclusive": "0.20.0",
+          "max_exclusive": "0.21.0"
+        },
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "files": [
+          {
+            "id": "weights",
+            "role": "model",
+            "path": "LFM2.5-VL-1.6B_int4_fixB_v0200.litertlm",
+            "bytes": 1308311552,
+            "sha256": "964f4315c95a9a6036b7e9b7db1566e5cf498061906e8b2227c49aa337c65485"
+          }
+        ],
+        "default_profile": "gpu",
+        "profiles": [
+          {
+            "id": "gpu",
+            "priority": 100,
+            "files": [
+              "weights"
+            ],
+            "enabled_inputs": [
+              "text",
+              "image"
+            ],
+            "components": {
+              "language": "gpu",
+              "vision": "cpu"
+            },
+            "requirements": {
+              "min_android_api": 31,
+              "abis": [
+                "arm64-v8a"
+              ]
+            },
+            "fallback_profiles": [
+              "cpu"
+            ],
+            "default_selectable": true
+          },
+          {
+            "id": "cpu",
+            "priority": 50,
+            "files": [
+              "weights"
+            ],
+            "enabled_inputs": [
+              "text",
+              "image"
+            ],
+            "components": {
+              "language": "cpu",
+              "vision": "cpu"
+            },
+            "requirements": {
+              "min_android_api": 31,
+              "abis": [
+                "arm64-v8a"
+              ]
+            },
+            "fallback_profiles": [],
+            "default_selectable": true
+          }
+        ],
+        "handler_config": {
+          "metadata_source": "publisher_declared",
+          "context_tokens": 4096
+        }
+      }
+    ]
+  }
+}

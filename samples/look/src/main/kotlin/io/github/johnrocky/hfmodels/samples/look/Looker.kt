@@ -70,6 +70,8 @@ class Looker(
      * when the file is not on the phone yet. A policy here is used as it is.
      */
     var network: NetworkPolicy? = null,
+    /** The Hub repo to load ([LookModels]). */
+    val repo: String = REPO,
 ) {
     companion object {
         const val REPO = "litert-community/MiniCPM-V-4.7-1B"
@@ -144,7 +146,7 @@ class Looker(
     private suspend fun loadWith(network: NetworkPolicy): ChatModel {
         loadNetwork = network
         return models.fromPretrained(
-            ModelRef(REPO, revision = revision, variant = variant),
+            ModelRef(repo, revision = revision, variant = variant),
             Tasks.Chat,
             LoadOptions(descriptorJson = descriptorJson, backendPolicy = policy, networkPolicy = network, requiredInputs = setOf(InputKind.TEXT, InputKind.IMAGE)),
         ) { e ->

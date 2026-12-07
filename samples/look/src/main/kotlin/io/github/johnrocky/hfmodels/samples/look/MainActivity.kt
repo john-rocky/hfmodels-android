@@ -213,10 +213,12 @@ class MainActivity : ComponentActivity() {
         getExternalFilesDir(null)
         cameraUri = savedInstanceState?.getString(STATE_CAMERA_URI)?.let(Uri::parse)
         models = HfModels(applicationContext)
-        val descriptor = assets.open(Looker.DESCRIPTOR_ASSET).bufferedReader().use { it.readText() }
-        // `--es variant <id>` overrides the choice by RAM (Variants).
-        val variant = intent.getStringExtra("variant") ?: Variants.forMemory(totalMem())
-        looker = Looker(models, descriptor, variant)
+        // `--es model <id>` picks the model (LookModels); MiniCPM-V-4.7-1B by default.
+        val lookModel = LookModels.byId(intent.getStringExtra("model"))
+        val descriptor = assets.open(lookModel.descriptorAsset).bufferedReader().use { it.readText() }
+        // `--es variant <id>` overrides the model's variant, or the choice by RAM (Variants).
+        val variant = intent.getStringExtra("variant") ?: lookModel.variant ?: Variants.forMemory(totalMem())
+        looker = Looker(models, descriptor, variant, revision = lookModel.revision, repo = lookModel.repo)
         recording = intent.getBooleanExtra("autostart", false)
         take = intent.getBooleanExtra("take", false)
         val delaySeconds = intent.getIntExtra("delay", 3)
@@ -362,7 +364,7 @@ class MainActivity : ComponentActivity() {
 
     /** The model, variant, profile, runtime and SDK; the phone's name too, but not in take mode (the record has it). */
     private fun footerText(i: PreparedModelInfo?): String = listOfNotNull(
-        Looker.REPO,
+        looker.repo,
         i?.variantId ?: looker.variant,
         i?.profileId,
         Build.MODEL.takeUnless { take },

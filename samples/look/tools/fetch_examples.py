@@ -50,12 +50,15 @@ def write_atomically(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="only check the files already in assets")
+    parser.add_argument("--manifest", default=MANIFEST, help="the list to fetch (default examples.json; scenes.json = SceneActivity's photos)")
     args = parser.parse_args()
-    examples = json.load(open(MANIFEST))["examples"]
-    os.makedirs(ASSETS, exist_ok=True)
+    manifest = json.load(open(args.manifest))
+    examples = manifest["examples"]
+    assets = os.path.join(os.path.dirname(HERE), "src", "main", "assets", manifest.get("assets_dir", "examples"))
+    os.makedirs(assets, exist_ok=True)
     failed = 0
     for e in examples:
-        path = os.path.join(ASSETS, e["file"])
+        path = os.path.join(assets, e["file"])
         where = os.path.relpath(path)
         if os.path.exists(path):
             have = open(path, "rb").read()
@@ -80,7 +83,7 @@ def main():
         if len(data) != e["bytes"] or sha256(data) != e["sha256"]:
             print(f"FAILED  {e['id']}: {e['url']} sent {len(data):,} bytes, sha256 {sha256(data)[:12]}…; expected "
                   f"{e['bytes']:,} bytes, sha256 {e['sha256'][:12]}…. The source no longer serves the same file: find "
-                  f"the photo again from {e['openverse_record']} or {e['source_page']}. Nothing was written.")
+                  f"the photo again from {e.get('openverse_record') or e['source_page']}. Nothing was written.")
             failed += 1
             continue
         write_atomically(path, data)

@@ -46,6 +46,8 @@ dependencies {
     implementation(project(":litertlm"))
     implementation("androidx.activity:activity:1.10.1")
     testImplementation(libs.junit)
+    // android.jar stubs org.json in JVM unit tests; the real implementation stands in for it (BoxesTest).
+    testImplementation("org.json:json:20250517")
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.junit)

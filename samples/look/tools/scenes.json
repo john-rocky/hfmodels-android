@@ -1,0 +1,50 @@
+{
+  "comment": "The photos of SceneActivity (samples/look). tools/fetch_examples.py --manifest tools/scenes.json downloads each one from `url` (the Wikimedia Commons thumbnail, 1280 px wide), checks its bytes and sha256 and writes it to src/main/assets/scenes/<file>. The repository holds no images; credit each photo by `creator`, `license` and `source_page` (the README does).",
+  "assets_dir": "scenes",
+  "examples": [
+    {
+      "id": "keys",
+      "file": "keys.jpg",
+      "shows": "a café table in London: a flat white, glasses, a napkin and a Mercedes car key at the front edge",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table%2C_London_%28Tripyana%29.jpg/1280px-Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table%2C_London_%28Tripyana%29.jpg",
+      "bytes": 503538,
+      "sha256": "a52738fc7329d958ba97e3597cf522b944a38c7bd1f822e24906a011790b8b08",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table,_London_(Tripyana).jpg",
+      "license": "CC BY 4.0",
+      "creator": "Mam16600 for Tripyana (tripyana.com)"
+    },
+    {
+      "id": "dorm",
+      "file": "dorm.jpg",
+      "shows": "a student room by the door: a green recycling bin full of plastic bottles, a laundry bag, shelves",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Messy_UVA_dorm.jpg/1280px-Messy_UVA_dorm.jpg",
+      "bytes": 379353,
+      "sha256": "24bb11b4dc9914d01b49d99c090f613e524a10c1f91a05fdabef25a6e249909e",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Messy_UVA_dorm.jpg",
+      "license": "CC0",
+      "creator": "Packer1028"
+    },
+    {
+      "id": "parken",
+      "file": "parken.jpg",
+      "shows": "a yellow sign on a tree trunk that reads \"Parken verboten!\"",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg/1280px-Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg",
+      "bytes": 561805,
+      "sha256": "cb442f1ee263e43b037b3c3c5d4a6e69e62ce30e7fa310e383dc698e20be810b",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg",
+      "license": "CC BY-SA 3.0",
+      "creator": "Mummelgrummel"
+    },
+    {
+      "id": "interdit",
+      "file": "interdit.jpg",
+      "shows": "a round no-parking sign on a wall that reads \"INTERDIT DES 2 COTES\"",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg/1280px-Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg",
+      "bytes": 615422,
+      "sha256": "c08d0f5d2b7d436b6f1a3c8042ecbc55c9c63907e116869db250fd68d3ab3792",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg",
+      "license": "CC BY-SA 4.0",
+      "creator": "Chabe01"
+    }
+  ]
+}
