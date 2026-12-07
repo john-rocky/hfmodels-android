@@ -4,7 +4,7 @@ Take a photo, pick one or tap an example, type a question about it, and watch th
 
 ## Find in photo
 
-The "Find in photo" icon opens a photo of a cluttered desk: type what you need, and a vision-language model draws a box around it: on the 1.6B, "something for my dry hands" puts a box on the lotion bottle. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
+The "Find in photo" icon opens a photo of a cluttered desk: type what you need, and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). On the 1.6B, "something for my dry hands" puts a box on the lotion bottle. The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
 
 Install the APK from [the release](https://github.com/john-rocky/hfmodels-android/releases/tag/look-find-1) (uninstall a build of your own first: the two are signed with different keys), or build it from a clone:
 
