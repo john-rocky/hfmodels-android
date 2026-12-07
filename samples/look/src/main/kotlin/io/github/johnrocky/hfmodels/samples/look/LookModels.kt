@@ -19,7 +19,7 @@ object LookModels {
 
     /**
      * LFM2.5-VL: the int4 file for LiteRT-LM 0.20 with the vision graphs that see the whole picture
-     * (`_int4_fixB_v0200`). Build the app with `-PlitertlmVersion=0.20.1 -PskipKotlinMetadataCheck=true` for these.
+     * (`_int4_fixB_v0200`). Build the app with `-PlitertlmVersion=0.20.1` for these.
      */
     val ALL = listOf(
         MINICPM,
