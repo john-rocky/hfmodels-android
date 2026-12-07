@@ -4,18 +4,18 @@ Take a photo, pick one or tap an example, type a question about it, and watch th
 
 ## Find in photo
 
-The "Find in photo" icon opens a photo of a cluttered desk: type what you need, for example "something for my dry hands", and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
+The "Find in photo" icon opens a photo of a cluttered desk: type what you need, and a vision-language model draws a box around it: on the 1.6B, "something for my dry hands" puts a box on the lotion bottle. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
 
-Install the APK from [Releases](https://github.com/john-rocky/hfmodels-android/releases), or build it from a clone:
+Install the APK from [the release](https://github.com/john-rocky/hfmodels-android/releases/tag/look-find-1) (uninstall a build of your own first: the two are signed with different keys), or build it from a clone:
 
 ```
 python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scenes.json
 ./gradlew :samples:look:installDebug -PlitertlmVersion=0.20.1
 ```
 
-These files need LiteRT-LM 0.20; the SDK's default pin is 0.19.1, hence the flag. In a build with the flag, the other icon's MiniCPM-V files stop at `RUNTIME_VERSION_MISMATCH`: build without it for that screen.
+The LFM2.5-VL files need LiteRT-LM 0.20; the repo builds with 0.19.1 by default, hence the flag. In a build with the flag, the "hfmodels look" icon (MiniCPM-V) stops at `RUNTIME_VERSION_MISMATCH`: build without the flag for that screen.
 
-Tested on a Pixel 8a on 2026-12-08 with the release APK: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; the 3B drew a box on the radio for "something to hear the news"; a photo picked from the phone's gallery got a box on the car key for "car key".
+Tested on a Pixel 8a on 2026-12-08 with release builds of this code: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; the 3B drew a box on the radio for "something to hear the news"; on a photo picked from the phone's gallery, the 3B drew a box on the car key for "car key".
 
 ## Run it
 
