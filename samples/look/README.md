@@ -4,9 +4,9 @@ Take a photo, pick one or tap an example, type a question about it, and watch th
 
 ## Find in photo
 
-The "Find in photo" icon opens a photo of a cluttered desk: type what you need, and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). On the 1.6B, "something for my dry hands" puts a box on the lotion bottle. The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
+The "Find in photo" icon opens a photo of a cluttered desk: type what you need, and a vision-language model draws a box around it. Tap the model name at the top to switch between [`LFM2.5-VL-450M`](https://huggingface.co/litert-community/LFM2.5-VL-450M), [`LFM2.5-VL-1.6B`](https://huggingface.co/litert-community/LFM2.5-VL-1.6B) and [`LFM2.5-VL-3B`](https://huggingface.co/litert-community/LFM2.5-VL-3B) (the `_int4_fixB_v0200` files: 417 MB, 1.31 GB and 2.37 GB). On the 3B, "something for my dry hands" puts a box on the hand-cream tube. The first time, the model downloads from the Hub; after that it runs on the phone. Tap the photo to use your own.
 
-Install the APK from [the release](https://github.com/john-rocky/hfmodels-android/releases/tag/look-find-1) (uninstall a build of your own first: the two are signed with different keys), or build it from a clone:
+Install the APK from [the release](https://github.com/john-rocky/hfmodels-android/releases/tag/look-find-2) (uninstall a build of your own first: the two are signed with different keys), or build it from a clone:
 
 ```
 python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scenes.json
@@ -191,4 +191,4 @@ If a URL stops serving the same bytes, the script says so and writes nothing; th
 
 ## License
 
-The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos of the question screen are CC0 1.0. The desk photo of Find in photo is "[Messy desk.jpg](https://commons.wikimedia.org/wiki/File:Messy_desk.jpg)" by Sugar Pond, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/); `tools/scenes.json` lists the source and license of each Find in photo image.
+The sample's code is Apache-2.0, as the SDK. Each model keeps its own license, named in its descriptor: Apache-2.0 for MiniCPM-V-4.7-1B, the [LFM Open License v1.0](https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B/blob/main/LICENSE) for the three LFM2.5-VL models. The example photos of the question screen are CC0 1.0. The desk, lizard, frog, café-table and two sign photos of Find in photo were made for this sample with FLUX.2 klein 4B and are CC0 1.0 ([release look-scenes-2](https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2) holds the files, prompts and seeds); the owl, cat, office and dorm photos are public domain or CC0 1.0 photos from Wikimedia Commons. `tools/scenes.json` lists the source and license of each Find in photo image.

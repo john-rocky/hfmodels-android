@@ -1,39 +1,39 @@
 {
-  "comment": "The photos of SceneActivity (samples/look). tools/fetch_examples.py --manifest tools/scenes.json downloads each one from `url` (the Wikimedia Commons thumbnail, 1280 px wide), checks its bytes and sha256 and writes it to src/main/assets/scenes/<file>. The repository holds no images; credit each photo by `creator`, `license` and `source_page` (the README does).",
+  "comment": "The photos of SceneActivity (samples/look). tools/fetch_examples.py --manifest tools/scenes.json downloads each one from `url` (a Wikimedia Commons file or its 1280 px thumbnail, or an asset of this repo's look-scenes-2 release), checks its bytes and sha256 and writes it to src/main/assets/scenes/<file>. The repository holds no images; credit each photo by `creator`, `license` and `source_page`.",
   "assets_dir": "scenes",
   "examples": [
     {
       "id": "desk",
       "file": "desk.jpg",
-      "shows": "a cluttered office desk: a monitor, folders and yellow legal pads, lotion bottles, a radio, headphones, a tape dispenser and a small dark-red stapler",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Messy_desk.jpg/1280px-Messy_desk.jpg",
-      "bytes": 252196,
-      "sha256": "99e5c9ddfad9aefa500bf8c3d7c98b2cc8ae0d820de8e704a2d6b73cfb21ff20",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Messy_desk.jpg",
-      "license": "CC BY-SA 2.0",
-      "creator": "Sugar Pond"
+      "shows": "a cluttered home desk in lamp light: stacks of paper, mugs, cables, headphones, a hand-cream tube, a small radio, a folded umbrella and house keys lying on a sheet of paper",
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/desk.jpg",
+      "bytes": 293986,
+      "sha256": "2f872ce7342d1e07a43ace8707927f805eb54175964883df2626794ca343e2a5",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     },
     {
       "id": "lizard",
       "file": "lizard.jpg",
-      "shows": "rocks in pink and tan; a small lizard lies in a crack in the middle, the same colour as the stone",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Lizard_camouflage_stoon.jpg/1280px-Lizard_camouflage_stoon.jpg",
-      "bytes": 509562,
-      "sha256": "402183bcf3196909fd089ea700c74636555a9c6985fe5fdd5d8322fc3e3eab83",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Lizard_camouflage_stoon.jpg",
-      "license": "CC BY-SA 4.0",
-      "creator": "SeyedMirza"
+      "shows": "pink and tan rocks; a small grey-brown lizard lies in a crack in the middle",
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/lizard.jpg",
+      "bytes": 274229,
+      "sha256": "d1729934f461b820325e6127963aaad81279d3d30e0787d7fa90091f3dc09344",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     },
     {
       "id": "frog",
       "file": "frog.jpg",
-      "shows": "a pond covered in duckweed; only a frog's eye and snout show above it",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/A_Well_Camouflaged_Frog_%287526391648%29.jpg/1280px-A_Well_Camouflaged_Frog_%287526391648%29.jpg",
-      "bytes": 367087,
-      "sha256": "d2d048c90eec36a1740560cf5ae9cef55e9e0b48c8952b22be694891947a9010",
-      "source_page": "https://commons.wikimedia.org/wiki/File:A_Well_Camouflaged_Frog_(7526391648).jpg",
-      "license": "CC BY 2.0",
-      "creator": "Ken and Nyetta"
+      "shows": "a pond covered in duckweed; only a frog's eyes and snout show above it",
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/frog.jpg",
+      "bytes": 371604,
+      "sha256": "adb44b38fb8ca6af349ef5960e07d04dfe08f909bb12d9df13383c0851fa98c9",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     },
     {
       "id": "owl",
@@ -60,13 +60,13 @@
     {
       "id": "keys",
       "file": "keys.jpg",
-      "shows": "a café table in London: a flat white, glasses, a napkin and a Mercedes car key at the front edge",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table%2C_London_%28Tripyana%29.jpg/1280px-Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table%2C_London_%28Tripyana%29.jpg",
-      "bytes": 503538,
-      "sha256": "a52738fc7329d958ba97e3597cf522b944a38c7bd1f822e24906a011790b8b08",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Flat_white_and_a_Mercedes_car_key_on_a_caf%C3%A9_table,_London_(Tripyana).jpg",
-      "license": "CC BY 4.0",
-      "creator": "Mam16600 for Tripyana (tripyana.com)"
+      "shows": "a round café table: a flat white, two glasses of water, napkins and a black car key at the front edge",
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/keys.jpg",
+      "bytes": 238001,
+      "sha256": "b5f75b87dbcac5f9e06768989e9e4985775af934c3737ba8b2f15fed49f55578",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     },
     {
       "id": "office",
@@ -94,23 +94,23 @@
       "id": "parken",
       "file": "parken.jpg",
       "shows": "a yellow sign on a tree trunk that reads \"Parken verboten!\"",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg/1280px-Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg",
-      "bytes": 561805,
-      "sha256": "cb442f1ee263e43b037b3c3c5d4a6e69e62ce30e7fa310e383dc698e20be810b",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Friedrichshafen_-_Schild_Parken_verboten_an_Baum_001.jpg",
-      "license": "CC BY-SA 3.0",
-      "creator": "Mummelgrummel"
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/parken.jpg",
+      "bytes": 312065,
+      "sha256": "bc33a4564bfae18bb53bf43ff21dcec89df36f35ff3ea5286384b6c53aa0b39d",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     },
     {
       "id": "interdit",
       "file": "interdit.jpg",
-      "shows": "a round no-parking sign on a wall that reads \"INTERDIT DES 2 COTES\"",
-      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg/1280px-Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg",
-      "bytes": 615422,
-      "sha256": "c08d0f5d2b7d436b6f1a3c8042ecbc55c9c63907e116869db250fd68d3ab3792",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Panneau_Stationnement_Interdit_Place_Halles_-_Marcigny_-_2020-08-15_-_1.jpg",
-      "license": "CC BY-SA 4.0",
-      "creator": "Chabe01"
+      "shows": "a round no-parking sign on a stone wall with a plate that reads \"INTERDIT DES 2 COTES\"",
+      "url": "https://github.com/john-rocky/hfmodels-android/releases/download/look-scenes-2/interdit.jpg",
+      "bytes": 446946,
+      "sha256": "d3800ec1059a973c771d793fb020562fc91b52a1f29287c34449b8eb521e0dda",
+      "source_page": "https://github.com/john-rocky/hfmodels-android/releases/tag/look-scenes-2",
+      "license": "CC0 1.0",
+      "creator": "made for this sample with FLUX.2 klein 4B (black-forest-labs/FLUX.2-klein-4B, Apache-2.0); prompt and seed in the release notes"
     }
   ]
 }
