@@ -15,7 +15,7 @@ python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scene
 
 The LFM2.5-VL files need LiteRT-LM 0.20; the repo builds with 0.19.1 by default, hence the flag. In a build with the flag, the "hfmodels look" icon (MiniCPM-V) stops at `RUNTIME_VERSION_MISMATCH`: build without the flag for that screen.
 
-Tested on a Pixel 8a on 2026-12-08 with release builds of this code: it downloaded the 450M from the Hub and loaded it; the menu switched to the 1.6B, which drew a box on the lotion bottle for a typed "something for my dry hands"; the 3B drew a box on the radio for "something to hear the news"; on a photo picked from the phone's gallery, the 3B drew a box on the car key for "car key".
+Tested on a Pixel 11 Pro on 2026-12-15. The APK of release look-find-2 downloaded the 450M from the Hub and loaded it. With the 3B file copied to the phone and the phone in airplane mode, the 3B drew a box on the hand-cream tube for "something for my dry hands" and on the radio for "something to hear the news". A tap on the photo opened the phone's photo picker.
 
 ## Run it
 
