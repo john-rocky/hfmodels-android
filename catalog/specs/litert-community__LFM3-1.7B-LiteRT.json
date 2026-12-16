@@ -1,0 +1,176 @@
+{
+  "model_id": "litert-community/LFM3-1.7B-LiteRT",
+  "revision": "d2669d42afebbb04551ebd80cf26230dd994755e",
+  "tasks": [
+    "chat"
+  ],
+  "default_variant": "mixed_int4_ekv4096",
+  "license": {
+    "id": "lfm-1.0",
+    "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+  },
+  "provenance": "The LiteRT-LM manifest lists GPU and CPU for both files and gives each file its context length. Both bundle headers declare the thought channel, and the embedded chat templates enable thinking by default.",
+  "variants": [
+    {
+      "id": "mixed_int4_ekv4096",
+      "runtime": "litert_lm",
+      "handler": {
+        "id": "litertlm.conversation",
+        "abi": 1
+      },
+      "runtime_range": {
+        "min_inclusive": "0.20.0",
+        "max_exclusive": "0.21.0"
+      },
+      "inputs": [
+        "text"
+      ],
+      "files": [
+        {
+          "id": "weights",
+          "role": "model",
+          "path": "LFM3-1.7B_mixed_int4_ekv4096.litertlm"
+        }
+      ],
+      "default_profile": "gpu",
+      "profiles": [
+        {
+          "id": "gpu",
+          "priority": 100,
+          "files": [
+            "weights"
+          ],
+          "enabled_inputs": [
+            "text"
+          ],
+          "components": {
+            "language": "gpu"
+          },
+          "requirements": {
+            "min_android_api": 31,
+            "abis": [
+              "arm64-v8a"
+            ]
+          },
+          "fallback_profiles": [
+            "cpu"
+          ],
+          "default_selectable": true
+        },
+        {
+          "id": "cpu",
+          "priority": 50,
+          "files": [
+            "weights"
+          ],
+          "enabled_inputs": [
+            "text"
+          ],
+          "components": {
+            "language": "cpu"
+          },
+          "requirements": {
+            "min_android_api": 31,
+            "abis": [
+              "arm64-v8a"
+            ]
+          },
+          "fallback_profiles": [],
+          "default_selectable": true
+        }
+      ],
+      "handler_config": {
+        "metadata_source": "litertlm_manifest",
+        "channels": [
+          {
+            "name": "thought",
+            "start": "<think>",
+            "end": "</think>"
+          }
+        ],
+        "thinking_default": true,
+        "context_tokens": 4096
+      }
+    },
+    {
+      "id": "mixed_int4_ekv2048",
+      "runtime": "litert_lm",
+      "handler": {
+        "id": "litertlm.conversation",
+        "abi": 1
+      },
+      "runtime_range": {
+        "min_inclusive": "0.20.0",
+        "max_exclusive": "0.21.0"
+      },
+      "inputs": [
+        "text"
+      ],
+      "files": [
+        {
+          "id": "weights",
+          "role": "model",
+          "path": "LFM3-1.7B_mixed_int4_ekv2048.litertlm"
+        }
+      ],
+      "default_profile": "gpu",
+      "profiles": [
+        {
+          "id": "gpu",
+          "priority": 100,
+          "files": [
+            "weights"
+          ],
+          "enabled_inputs": [
+            "text"
+          ],
+          "components": {
+            "language": "gpu"
+          },
+          "requirements": {
+            "min_android_api": 31,
+            "abis": [
+              "arm64-v8a"
+            ]
+          },
+          "fallback_profiles": [
+            "cpu"
+          ],
+          "default_selectable": true
+        },
+        {
+          "id": "cpu",
+          "priority": 50,
+          "files": [
+            "weights"
+          ],
+          "enabled_inputs": [
+            "text"
+          ],
+          "components": {
+            "language": "cpu"
+          },
+          "requirements": {
+            "min_android_api": 31,
+            "abis": [
+              "arm64-v8a"
+            ]
+          },
+          "fallback_profiles": [],
+          "default_selectable": true
+        }
+      ],
+      "handler_config": {
+        "metadata_source": "litertlm_manifest",
+        "channels": [
+          {
+            "name": "thought",
+            "start": "<think>",
+            "end": "</think>"
+          }
+        ],
+        "thinking_default": true
+      }
+    }
+  ]
+}
