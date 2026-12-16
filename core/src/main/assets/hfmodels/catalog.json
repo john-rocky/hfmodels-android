@@ -3,7 +3,7 @@
   "catalog_id": "hfmodels-bundled",
   "origin": {
     "repo": "john-rocky/hfmodels-android",
-    "commit": "1be94a8b6594b5e0681405d5c87404f3f2c891ba"
+    "commit": "8a9429c874f8caf5037b8b43bce40d780ac7b51f"
   },
   "entries": [
     {
@@ -1802,7 +1802,7 @@
     },
     {
       "model_id": "litert-community/LFM2.5-1.2B-Instruct",
-      "model_commit": "8dde2fe485d2127f2a3861c3184cc882ba3764eb",
+      "model_commit": "7a6204d4189f9ee83f20ed380007194866c3b94f",
       "path": "catalog/entries/litert-community__LFM2.5-1.2B-Instruct.json",
       "provenance": "Repo-local descriptor (the publisher's own repo). Backends and context come from the repo's litertlm_manifest.json; the bundle declares a <think> channel in its template, which the runtime handles; the SDK does not enable thinking.",
       "descriptor": {
@@ -1826,7 +1826,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1863,25 +1863,7 @@
                 "fallback_profiles": [
                   "cpu"
                 ],
-                "default_selectable": true,
-                "verification": [
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 11 Pro",
-                    "os_build": "CD1A.260905.001.B1",
-                    "runtime": "litert_lm 0.19.1",
-                    "result": "PASS",
-                    "date": "2026-11-11"
-                  },
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 8a",
-                    "os_build": "CP1A.260505.005",
-                    "runtime": "litert_lm 0.20.1",
-                    "result": "PASS",
-                    "date": "2026-12-16"
-                  }
-                ]
+                "default_selectable": true
               },
               {
                 "id": "cpu",
@@ -1902,25 +1884,7 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true,
-                "verification": [
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 11 Pro",
-                    "os_build": "CD1A.260905.001.B1",
-                    "runtime": "litert_lm 0.19.1",
-                    "result": "PASS",
-                    "date": "2026-11-11"
-                  },
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 8a",
-                    "os_build": "CP1A.260505.005",
-                    "runtime": "litert_lm 0.20.1",
-                    "result": "PASS",
-                    "date": "2026-12-16"
-                  }
-                ]
+                "default_selectable": true
               }
             ],
             "handler_config": {
@@ -1945,7 +1909,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1980,25 +1944,7 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true,
-                "verification": [
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 11 Pro",
-                    "os_build": "CD1A.260905.001.B1",
-                    "runtime": "litert_lm 0.19.1",
-                    "result": "PASS",
-                    "date": "2026-11-11"
-                  },
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 8a",
-                    "os_build": "CP1A.260505.005",
-                    "runtime": "litert_lm 0.20.1",
-                    "result": "PASS",
-                    "date": "2026-12-16"
-                  }
-                ]
+                "default_selectable": true
               }
             ],
             "handler_config": {
@@ -2023,7 +1969,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2058,25 +2004,7 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true,
-                "verification": [
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 11 Pro",
-                    "os_build": "CD1A.260905.001.B1",
-                    "runtime": "litert_lm 0.19.1",
-                    "result": "PASS",
-                    "date": "2026-11-11"
-                  },
-                  {
-                    "level": "MAINTAINER_TESTED",
-                    "device": "Pixel 8a",
-                    "os_build": "CP1A.260505.005",
-                    "runtime": "litert_lm 0.20.1",
-                    "result": "PASS",
-                    "date": "2026-12-16"
-                  }
-                ]
+                "default_selectable": true
               }
             ],
             "handler_config": {
