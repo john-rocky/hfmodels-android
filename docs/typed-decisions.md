@@ -89,3 +89,12 @@ A laya-family model published with its own `hfmodels.json` and no catalog entry 
 | with it | `Require(CPU)` | `cpu` (4 threads; no record in the repo's descriptor) | 3.1 s / 289 ms | 3/3 / 0.0020 | 394.5 ms (130.9, 130.1, 130.4) | `…-0028-…-decide-phocinae-cpu-default-cpu.log` |
 
 The SDK's three sequences total 437 tokens, the expected file's `usage.input_tokens`; the NPU runs show LiteRT's `Replacing 1 out of 1 node(s) with delegate (DispatchDelegate)` (1,801 of 1,801 ops in one partition), the GPU runs `LITERT_CL` on 1,801 of 1,801 nodes; the act head runs on the CPU in every run. The act probabilities differ from the expected file's by at most 0.0008. The publisher's own rested per-question numbers (`npu` 19.7 ms, `gpu` 22.4 ms at window 384) are in the repo's descriptor; the medians here are inside `decide(state, 3 questions)` on a phone that had just downloaded and compiled, five runs in four minutes.
+
+**In an app that also has `hfmodels-litertlm` on LiteRT-LM 0.20.1.** LiteRT-LM 0.20.1 depends on LiteRT 2.4.1, so Gradle resolves `hfmodels-litert`'s LiteRT to 2.4.1 instead of 2.2.0 and brings in `com.google.ai.edge.litert:litert-gpu:2.4.1`. With `litertlm-android:0.20.1` added to its test APK, `HubRepoDecideDeviceTest.kt` picked the same answer as the expected file for all three questions on `Require(GPU)`, on two phones, 2026-12-17 (model commit b48ff9db). Each time is the warm median of five `decide` calls with the three questions, one per load:
+
+| phone | LiteRT 2.4.1 with `litert-gpu` | LiteRT 2.2.0 |
+|---|---|---|
+| Pixel 8a (Tensor G3) | 3/3, max Δp 0.0035; 386.0 and 384.9 ms | 3/3, max Δp 0.0035; 405.2, 428.9 and 410.0 ms |
+| Pixel 11 Pro (Tensor G6) | 3/3, max Δp 0.0028; 288.3 and 281.7 ms | `INITIALIZATION_FAILED` in three of three loads (the OpenCL program does not build) |
+
+LiteRT 2.4.1 ships its GPU library in the separate `litert-gpu` artifact. An app that uses the GPU and raises `litert` to 2.4.1 without LiteRT-LM adds `com.google.ai.edge.litert:litert-gpu:2.4.1` as a dependency. Without it, `Require(GPU)` failed with `INITIALIZATION_FAILED` on both phones; `Auto` fell back to the CPU and gave the same three answers. `ModelInfo.runtimeVersion` still reports the LiteRT version the SDK was built with (2.2.0), not the resolved one.
