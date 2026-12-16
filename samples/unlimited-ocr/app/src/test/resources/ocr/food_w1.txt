@@ -1,0 +1,8 @@
+<PAGE><BLOCK>image[47, 205, 97, 293]<FORK>
+<BLOCK>text[98, 233, 410, 283]<FORK>MEMBER OF U.S.
+<BLOCK>image[434, 173, 554, 353]<FORK>
+<BLOCK>text[560, 244, 906, 292]<FORK>FOOD ADMINISTRATION
+<BLOCK>title[43, 347, 954, 519]<FORK>Food will win the war
+<BLOCK>text[131, 531, 849, 714]<FORK>We observe Meatless days
+Wheatless days - Porkless days
+<BLOCK>text[11, 741, 965, 826]<FORK>and carry out all conservation rules of the U.S.Food Administration

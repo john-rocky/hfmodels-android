@@ -1,0 +1,27 @@
+<PAGE><BLOCK>page_number[146, 73, 179, 88]<FORK>20
+<BLOCK>header[373, 73, 634, 88]<FORK>FARMERS' BULLETIN 717.
+<BLOCK>text[144, 104, 861, 133]<FORK>eating candy at odd times sometimes give one or two pieces of wholesome candy as a “treat” with dessert at dinner.
+<BLOCK>title[440, 138, 563, 152]<FORK>A REVIEW.
+<BLOCK>text[144, 159, 863, 203]<FORK>In the foregoing pages some general principles which should govern the young child's diet have been stated and facts given about foods the child should have and about cooking them.
+<BLOCK>text[145, 204, 865, 247]<FORK>At the close of the day the mother might ask herself questions like the following to make sure that she has taken into account the things to which her attention has been directed:
+<BLOCK>text[182, 248, 781, 262]<FORK>Did the child take about a quart of milk in one form or another?
+<BLOCK>text[182, 263, 861, 292]<FORK>Have I taken pains to see that the milk that comes to my house has been handled in a clean way?
+<BLOCK>text[183, 293, 861, 322]<FORK>If I was obliged to serve skim milk for the sake of cleanness or economy, did I supply a little extra fat in some other way?
+<BLOCK>text[183, 323, 863, 366]<FORK>Were the fats which I gave the child of the wholesome kind found in milk, cream, butter, and salad oils, or of the unwholesome kind found in doughnuts and other fried foods?
+<BLOCK>text[184, 367, 863, 395]<FORK>Did I make good use of all skim milk by using it in the preparation of cereal mashes, puddings, or otherwise?
+<BLOCK>text[185, 396, 561, 410]<FORK>Were all cereal foods thoroughly cooked?
+<BLOCK>text[185, 411, 863, 439]<FORK>Was the bread soggy? If so, was it because the loaves were too large, or because they were not cooked long enough?
+<BLOCK>text[185, 441, 863, 469]<FORK>Did I take pains to get a variety of foods from the cereal group by serving a cereal mush once during the day?
+<BLOCK>text[185, 470, 863, 499]<FORK>Did I keep in mind that while cereals are good foods in themselves, they do not take the place of meat, milk, eggs, fruit, and vegetables?
+<BLOCK>text[185, 500, 863, 528]<FORK>Did I keep in mind that children who do not have plenty of fruit and vegetables need whole-wheat bread and whole grains served in other ways?
+<BLOCK>text[185, 529, 863, 558]<FORK>Did each child have an egg or an equivalent amount of meat, fish, or poultry?
+<BLOCK>text[185, 559, 863, 587]<FORK>Did any child have more than this of flesh foods or eggs? If so, might the money not have been better spent for fruits or vegetables?
+<BLOCK>text[185, 588, 863, 617]<FORK>If I was unable to get milk, meat, fish, poultry, or eggs, did I serve dried beans, or other legumes thoroughly cooked and carefully seasoned?
+<BLOCK>text[185, 618, 863, 660]<FORK>Were vegetables and fruits both on the child's bill of fare once during the day? If not, was it because we have not taken pains to raise them in our home garden?
+<BLOCK>text[185, 661, 863, 704]<FORK>Did either the fruit or the vegetable disagree with the child? If so, ought I to have cooked it more thoroughly, chopped it more finely, or have removed the skins or seeds?
+<BLOCK>text[185, 706, 863, 735]<FORK>Was the child given sweets between meals, or anything that tempted him to eat when he was not hungry?
+<BLOCK>text[185, 736, 863, 764]<FORK>Was he allowed to eat sweets when he should have been drinking milk or eating cereals, meat, eggs, fruit, or vegetables?
+<BLOCK>text[185, 765, 863, 793]<FORK>Were the sweets given to the child simple, i. e., unmixed with much fat or with hard substances difficult to chew, and not highly flavored?
+<BLOCK>text[185, 794, 744, 808]<FORK>Was the child made to eat slowly and chew his food properly?
+<BLOCK>text[148, 809, 867, 882]<FORK>A young child may be considered well fed if he has plenty of milk, bread, and other cereal food; an egg once a day or its equivalent in flesh foods; a small portion each of carefully prepared fruits and vegetables, with a small amount of sweet food after his appetite for other foods is satisfied. If there is too much or too little of any of these, his diet is one sided.
+<BLOCK>footer[493, 883, 520, 900]<FORK>O

@@ -1,0 +1,9 @@
+<PAGE><BLOCK>title<LEVEL1>[362, 201, 643, 278]<FORK>CLOSED
+<BLOCK>title<LEVEL2>[242, 372, 411, 433]<FORK>Public
+<BLOCK>image[431, 322, 574, 492]<FORK>
+<BLOCK>title<LEVEL3>[592, 377, 756, 438]<FORK>Notice
+<BLOCK>title<LEVEL1>[174, 531, 824, 607]<FORK>For Violation of the Rules of the United States Food Administration This Place of Business is
+<BLOCK>text[146, 629, 855, 667]<FORK>Closed for ___ Days
+<BLOCK>text[146, 689, 855, 727]<FORK>From ___, 1918 to ___, 1918
+<BLOCK>text[349, 747, 814, 811]<FORK>UNITED STATES FOOD ADMINISTRATION
+Enforcement Division
