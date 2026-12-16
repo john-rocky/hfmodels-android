@@ -59,7 +59,7 @@ The SDK can load a model if its repo has an `hfmodels.json` file or its own cata
 | `litert-community/LFM2.5-VL-1.6B` | 1.3 GB | text and image | GPU, CPU |
 | `litert-community/gemma-4-E2B-it-litert-lm` | 2.6 GB | text and image | GPU, CPU |
 
-[Models](docs/models.md) lists all 21 ids and what happened on each backend.
+[Models](docs/models.md) lists all 24 ids and what happened on each backend.
 
 ## Classify text
 

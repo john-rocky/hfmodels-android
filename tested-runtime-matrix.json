@@ -340,6 +340,47 @@
         "samples_look": "CPU PASS with vl_int8vis, the file the app picks under 10 GiB of RAM (one run: every step and the six failure paths)"
       },
       "evidence": "the logs of this run are not in this repository"
+    },
+    {
+      "device": "Pixel 8a",
+      "serial_note": "one unit, Tensor G3",
+      "os": "Android 16",
+      "build": "CP1A.260505.005",
+      "date": "2026-12-16",
+      "harness": "the catalog gate (litertlm/src/androidTest CatalogGateTest), debug APKs",
+      "litertlm_android": "0.20.1",
+      "catalog_gate": "24 of 26 variants and profiles answered; Qwen3.5-0.8B int8 gpu failed, Qwen3.5-0.8B vl_int8 gpu was stopped by the harness (free memory under 0.8 GB): verification/2026-12-16-pixel8a-CP1A.260505.005.json",
+      "sdk_checks": {
+        "ChatDeviceCheck": "PASS on GPU and CPU (litert-community/LFM3-1.7B-LiteRT mixed_int4_ekv4096)",
+        "samples_look": "CPU PASS with MiniCPM-V-4.7-1B vl_int8vis"
+      },
+      "evidence": "the logs of this run are not in this repository"
+    },
+    {
+      "device": "Pixel 11 Pro",
+      "serial_note": "one unit, Tensor G6",
+      "os": "Android 17",
+      "build": "CP4A.261205.008.B2",
+      "date": "2026-12-16",
+      "harness": "the catalog gate (litertlm/src/androidTest CatalogGateTest), debug APKs",
+      "litertlm_android": "0.20.1",
+      "catalog_gate": "26 of 27 variants and profiles answered, then 5 of 5 of LFM3-1.7B-LiteRT; Falcon-H1-1.5B-Instruct gpu was stopped by the harness (free memory under 1.5 GB): verification/2026-12-16-pixel11pro-CP4A.261205.008.B2.json",
+      "sdk_checks": {
+        "ChatDeviceCheck": "PASS on GPU and CPU (litert-community/LFM3-1.7B-LiteRT mixed_int4_ekv4096)",
+        "samples_look": "CPU PASS with MiniCPM-V-4.7-1B vl_int8vis and vl_int8; vl_int8 on gpu and gpu_vision_cpu FAIL at the second load in one process (INITIALIZATION_FAILED, out of memory in the native log); another gpu run failed at the first conversation"
+      },
+      "evidence": "the logs of this run are not in this repository"
+    },
+    {
+      "device": "Galaxy S26 (SM-S942Q)",
+      "serial_note": "one unit",
+      "os": "Android 16",
+      "build": "BP4A.251205.006.S942QOPS1AZH9",
+      "date": "2026-12-16 and 2026-12-17",
+      "harness": "the catalog gate (litertlm/src/androidTest CatalogGateTest), debug APKs",
+      "litertlm_android": "0.20.1",
+      "catalog_gate": "9 of 11 variants and profiles answered; decider-2b-vision-LiteRT int8 gpu and granite-4.1-3b int8 gpu were stopped by the harness (free memory under 1.5 GB): verification/2026-12-16-galaxy-s26-BP4A.251205.006.json",
+      "evidence": "the logs of this run are not in this repository"
     }
   ],
   "typed_decisions": {
