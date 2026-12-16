@@ -17,7 +17,6 @@ import io.github.johnrocky.hfmodels.ModelRef
 import io.github.johnrocky.hfmodels.Tasks
 import io.github.johnrocky.hfmodels.litertlm.SessionState
 import io.github.johnrocky.hfmodels.litertlm.text
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,14 +29,15 @@ import org.junit.runner.RunWith
 /**
  * Drop-in device check for any app that uses hfmodels. It proves, on the connected phone and in the
  * app's own process, what the integration promises: the id loads (download, or the copy you pushed),
- * one fixed prompt streams a correct answer, Stop reaches the native side, and release returns.
+ * one fixed prompt streams a correct answer, Stop reaches the native side, the same prompt passes
+ * again on a new conversation of the loaded model, and release returns.
  *
  * Install into an app:
  *   1. copy this file to app/src/androidTest/kotlin/ChatDeviceCheck.kt (keep the package line);
  *   2. app/build.gradle.kts:
  *        android { defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" } }
  *        dependencies { androidTestImplementation("androidx.test:runner:1.7.0"); androidTestImplementation("androidx.test.ext:junit:1.3.0") }
- *   3. run it against the model id the app uses (the default is the small catalogued model):
+ *   3. run it against the model id the app uses (the default is a catalogued model):
  *        export ANDROID_SERIAL=<serial>
  *        ./gradlew :app:connectedDebugAndroidTest \
  *          -Pandroid.testInstrumentationRunnerArguments.class=io.github.johnrocky.hfmodels.check.ChatDeviceCheck \
@@ -52,7 +52,7 @@ import org.junit.runner.RunWith
 class ChatDeviceCheck {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private val args = InstrumentationRegistry.getArguments()
-    private val modelId = args.getString("model") ?: "litert-community/LFM2.5-1.2B-Instruct"
+    private val modelId = args.getString("model") ?: "litert-community/Qwen2.5-1.5B-Instruct"
     private val variant: String? = args.getString("variant")
     private val prompt = args.getString("prompt") ?: "What is 17 + 25? Answer briefly."
     private val expect = args.getString("expect") ?: "42"
@@ -79,25 +79,45 @@ class ChatDeviceCheck {
             return@runBlocking
         }
         try {
-            // One turn: the answer must contain `expect`; a thinking model's reasoning must stay out of the text.
-            val s = model.createConversation(ConversationConfig(systemInstruction = Contents.of("You are a helpful assistant.")))
-            val sb = StringBuilder(); val thought = StringBuilder(); var chunks = 0; var thoughtChunks = 0; var first = -1L
-            val t1 = SystemClock.elapsedRealtime()
-            try {
-                withTimeout(600_000) { s.stream(Contents.of(prompt)).collect { m -> if (chunks == 0) first = SystemClock.elapsedRealtime() - t1; sb.append(m.text); m.channels.values.firstOrNull()?.let { thought.append(it); thoughtChunks++ }; chunks++ } }
-                val markers = model.thinking.channels.flatMap { listOf(it.start, it.end) }.map { it.trim() }.filter { it.isNotEmpty() }
-                val ok = sb.contains(expect) && chunks > 1 && markers.none { sb.contains(it) } && (!model.thinking.reasonsByDefault || thought.isNotBlank())
-                step("answer", ok, "expect=${q(expect)} chunks=$chunks thought_chunks=$thoughtChunks first_chunk_ms=$first total_ms=${SystemClock.elapsedRealtime() - t1} state=${s.state} thought_chars=${thought.length} reply=${q(sb.toString())}")
-                if (logThought) thought.toString().chunked(800).forEachIndexed { i, part -> Log.i(TAG, "THOUGHT part=${i + 1} text=${part.replace("\\", "\\\\").replace("\n", "\\n")}") }
-            } catch (e: ModelException) {
-                step("answer", false, "error=${e.code} reason=${q(e.reason)}")
+            val config = ConversationConfig(systemInstruction = Contents.of("You are a helpful assistant."))
+
+            // Both turns must stream the expected answer and keep reasoning out of the text.
+            suspend fun checkAnswer(name: String) {
+                val session = model.createConversation(config)
+                val answer = StringBuilder()
+                val thought = StringBuilder()
+                var chunks = 0
+                var thoughtChunks = 0
+                var first = -1L
+                val start = SystemClock.elapsedRealtime()
+                try {
+                    withTimeout(600_000) {
+                        session.stream(Contents.of(prompt)).collect { message ->
+                            if (chunks++ == 0) first = SystemClock.elapsedRealtime() - start
+                            answer.append(message.text)
+                            message.channels.values.firstOrNull()?.let { thought.append(it); thoughtChunks++ }
+                        }
+                    }
+                    val markers = model.thinking.channels.flatMap { listOf(it.start, it.end) }.map { it.trim() }.filter { it.isNotEmpty() }
+                    val ok = answer.contains(expect) && chunks > 1 && markers.none { answer.contains(it) } &&
+                        (!model.thinking.reasonsByDefault || thought.isNotBlank())
+                    step(name, ok, "expect=${q(expect)} chunks=$chunks thought_chunks=$thoughtChunks first_chunk_ms=$first total_ms=${SystemClock.elapsedRealtime() - start} state=${session.state} thought_chars=${thought.length} reply=${q(answer.toString())}")
+                    if (logThought) thought.toString().chunked(800).forEachIndexed { i, part ->
+                        Log.i(TAG, "THOUGHT part=${i + 1} text=${part.replace("\\", "\\\\").replace("\n", "\\n")}")
+                    }
+                } catch (e: ModelException) {
+                    step(name, false, "error=${e.code} reason=${q(e.reason)}")
+                } finally {
+                    session.closeAndJoin()
+                }
             }
-            s.closeAndJoin()
+
+            checkAnswer("answer")
 
             // Stop: cancel the collecting coroutine mid-reply; chunks must stop and the session becomes INVALID.
-            val s2 = model.createConversation(ConversationConfig(systemInstruction = Contents.of("You are a helpful assistant.")))
+            val s2 = model.createConversation(config)
             var n = 0
-            val job = launch(Dispatchers.Default) { runCatching { s2.stream(Contents.of("Count from 1 to 400, separated by commas, with no other text.")).collect { n++ } } }
+            val job = launch { runCatching { s2.stream(Contents.of("Count from 1 to 400, separated by commas, with no other text.")).collect { n++ } } }
             val stopped = try {
                 withTimeout(120_000) { while (n < 5) delay(20) }
                 job.cancelAndJoin()
@@ -106,6 +126,7 @@ class ChatDeviceCheck {
             } catch (e: Throwable) { job.cancelAndJoin(); false }
             step("stop", stopped, "chunks_at_stop=$n state=${s2.state}")
             s2.closeAndJoin()
+            checkAnswer("again")
         } finally {
             // Release: closeAndJoin must return (10 s cap inside the SDK).
             val t2 = SystemClock.elapsedRealtime()
