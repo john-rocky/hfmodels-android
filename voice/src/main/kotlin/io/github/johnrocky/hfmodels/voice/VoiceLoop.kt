@@ -29,9 +29,9 @@ import kotlinx.coroutines.flow.Flow
  * model's error, the transcriber's), [VoiceLoopConfig.failureText] after what was said, with an Error. A
  * transcript that is blank ends the turn without a reply (Heard with empty text, then Done).
  *
- * Turns run one at a time (a second one waits for the first). Each opens its own conversation (ToolRunner); on a
- * model whose layers keep a running state a new conversation is not a fresh state under LiteRT-LM 0.16.1 to 0.17.1
- * (google-ai-edge/LiteRT-LM#3165). Cancelling a turn's collector stops the model's generation (that conversation
+ * Turns run one at a time (a second one waits for the first). Each opens its own conversation (ToolRunner),
+ * which starts with cleared decoder state on LiteRT-LM 0.20.1 (google-ai-edge/LiteRT-LM#3165).
+ * Cancelling a turn's collector stops the model's generation (that conversation
  * is closed), the synthesis after the sentence in progress, and the sound. The loop owns neither the three models
  * (the app's HfModels does) nor the player: [closeAndJoin] stops the loop and the sound and leaves them open.
  */

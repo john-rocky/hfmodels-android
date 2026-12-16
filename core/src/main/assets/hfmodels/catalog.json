@@ -3,7 +3,7 @@
   "catalog_id": "hfmodels-bundled",
   "origin": {
     "repo": "john-rocky/hfmodels-android",
-    "commit": "33a585d320315ca8b499db80dbfc425efa3bdf48"
+    "commit": "4bee8c64562da31229f9551b99294c5433295ccf"
   },
   "entries": [
     {
@@ -32,7 +32,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -173,7 +173,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1355,7 +1355,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.1",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1786,7 +1786,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1889,7 +1889,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -1959,7 +1959,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2049,7 +2049,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2153,7 +2153,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2224,7 +2224,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2328,7 +2328,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -2419,7 +2419,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -2556,7 +2556,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -2677,7 +2677,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -2796,7 +2796,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -2917,7 +2917,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -3036,7 +3036,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -3132,6 +3132,194 @@
       }
     },
     {
+      "model_id": "litert-community/LFM3-1.7B-LiteRT",
+      "model_commit": "d2669d42afebbb04551ebd80cf26230dd994755e",
+      "path": "catalog/entries/litert-community__LFM3-1.7B-LiteRT.json",
+      "provenance": "The LiteRT-LM manifest lists GPU and CPU for both files and gives each file its context length. Both bundle headers declare the thought channel, and the embedded chat templates enable thinking by default.",
+      "descriptor": {
+        "schema_version": 1,
+        "model_id": "litert-community/LFM3-1.7B-LiteRT",
+        "tasks": [
+          "chat"
+        ],
+        "default_variant": "mixed_int4_ekv4096",
+        "license": {
+          "id": "lfm-1.0",
+          "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+        },
+        "variants": [
+          {
+            "id": "mixed_int4_ekv4096",
+            "runtime": "litert_lm",
+            "handler": {
+              "id": "litertlm.conversation",
+              "abi": 1
+            },
+            "runtime_range": {
+              "min_inclusive": "0.20.0",
+              "max_exclusive": "0.21.0"
+            },
+            "inputs": [
+              "text"
+            ],
+            "files": [
+              {
+                "id": "weights",
+                "role": "model",
+                "path": "LFM3-1.7B_mixed_int4_ekv4096.litertlm",
+                "bytes": 1441693696,
+                "sha256": "662dd1c3d844081ccfaaac8ee26daf477788f08aedbc7588d52465296064de64"
+              }
+            ],
+            "default_profile": "gpu",
+            "profiles": [
+              {
+                "id": "gpu",
+                "priority": 100,
+                "files": [
+                  "weights"
+                ],
+                "enabled_inputs": [
+                  "text"
+                ],
+                "components": {
+                  "language": "gpu"
+                },
+                "requirements": {
+                  "min_android_api": 31,
+                  "abis": [
+                    "arm64-v8a"
+                  ]
+                },
+                "fallback_profiles": [
+                  "cpu"
+                ],
+                "default_selectable": true
+              },
+              {
+                "id": "cpu",
+                "priority": 50,
+                "files": [
+                  "weights"
+                ],
+                "enabled_inputs": [
+                  "text"
+                ],
+                "components": {
+                  "language": "cpu"
+                },
+                "requirements": {
+                  "min_android_api": 31,
+                  "abis": [
+                    "arm64-v8a"
+                  ]
+                },
+                "fallback_profiles": [],
+                "default_selectable": true
+              }
+            ],
+            "handler_config": {
+              "metadata_source": "litertlm_manifest",
+              "channels": [
+                {
+                  "name": "thought",
+                  "start": "<think>",
+                  "end": "</think>"
+                }
+              ],
+              "thinking_default": true,
+              "context_tokens": 4096,
+              "manifest_min_runtime_version": "0.19.0"
+            }
+          },
+          {
+            "id": "mixed_int4_ekv2048",
+            "runtime": "litert_lm",
+            "handler": {
+              "id": "litertlm.conversation",
+              "abi": 1
+            },
+            "runtime_range": {
+              "min_inclusive": "0.20.0",
+              "max_exclusive": "0.21.0"
+            },
+            "inputs": [
+              "text"
+            ],
+            "files": [
+              {
+                "id": "weights",
+                "role": "model",
+                "path": "LFM3-1.7B_mixed_int4_ekv2048.litertlm",
+                "bytes": 1441677312,
+                "sha256": "309897ee0d757f68bb9026c2a18c0379bbfad7d7c4161b556b484ed129d0ade3"
+              }
+            ],
+            "default_profile": "gpu",
+            "profiles": [
+              {
+                "id": "gpu",
+                "priority": 100,
+                "files": [
+                  "weights"
+                ],
+                "enabled_inputs": [
+                  "text"
+                ],
+                "components": {
+                  "language": "gpu"
+                },
+                "requirements": {
+                  "min_android_api": 31,
+                  "abis": [
+                    "arm64-v8a"
+                  ]
+                },
+                "fallback_profiles": [
+                  "cpu"
+                ],
+                "default_selectable": true
+              },
+              {
+                "id": "cpu",
+                "priority": 50,
+                "files": [
+                  "weights"
+                ],
+                "enabled_inputs": [
+                  "text"
+                ],
+                "components": {
+                  "language": "cpu"
+                },
+                "requirements": {
+                  "min_android_api": 31,
+                  "abis": [
+                    "arm64-v8a"
+                  ]
+                },
+                "fallback_profiles": [],
+                "default_selectable": true
+              }
+            ],
+            "handler_config": {
+              "metadata_source": "litertlm_manifest",
+              "channels": [
+                {
+                  "name": "thought",
+                  "start": "<think>",
+                  "end": "</think>"
+                }
+              ],
+              "thinking_default": true,
+              "context_tokens": 2048,
+              "manifest_min_runtime_version": "0.19.0"
+            }
+          }
+        ]
+      }
+    },
+    {
       "model_id": "litert-community/Ministral-3-3B-Instruct-2512",
       "model_commit": "25b2dfaf6c306eb69c69888053f84959e0d0975f",
       "path": "catalog/entries/litert-community__Ministral-3-3B-Instruct-2512.json",
@@ -3157,7 +3345,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -3273,7 +3461,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.1",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -3344,7 +3532,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.1",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -3415,7 +3603,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.1",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -3506,7 +3694,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4041,7 +4229,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4158,7 +4346,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4280,7 +4468,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4382,7 +4570,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4620,7 +4808,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4742,7 +4930,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -4838,7 +5026,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.19.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -5211,7 +5399,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -5332,7 +5520,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -5548,7 +5736,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text",
@@ -5764,7 +5952,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -5878,7 +6066,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -6336,7 +6524,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"
@@ -6450,7 +6638,7 @@
             },
             "runtime_range": {
               "min_inclusive": "0.16.0",
-              "max_exclusive": "0.20.0"
+              "max_exclusive": "0.21.0"
             },
             "inputs": [
               "text"

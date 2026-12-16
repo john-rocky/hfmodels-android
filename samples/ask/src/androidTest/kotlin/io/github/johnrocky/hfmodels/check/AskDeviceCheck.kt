@@ -54,7 +54,7 @@ import org.junit.runner.RunWith
  *   photo's subject is recorded, not required: the model's answer is not the app's to guarantee);
  * - follow-up: a second question about the same photo, a text-only turn: a letter;
  * - stop: a third question cancelled before its letter; the next question opens a new conversation on a
- *   new load (one conversation per load, google-ai-edge/LiteRT-LM#3165) and answers;
+ *   new load, as the screen does after a Stop, and answers;
  * - release: close, and close again, without an exception;
  *
  * and the failure paths, each ending in a sentence for the screen instead of a crash: missing-model (a

@@ -49,11 +49,10 @@ class Reply(
  *
  * [prepare] loads the model and opens a conversation before any question: READY on the screen. The first question
  * about a photo is that conversation's first turn (the image and the text); each further question about the same
- * photo is a text-only turn of it. The decoder keeps a running state (a Qwen3.5-style hybrid), and a new
- * conversation on the same loaded model starts from the previous conversation's state
- * (google-ai-edge/LiteRT-LM#3165), so a loaded model holds one conversation only: before a new photo, or after a
- * turn that was stopped or failed (its conversation is then INVALID), [prepare] closes the model, loads it again and
- * opens a new conversation.
+ * photo is a text-only turn of it. Older LiteRT-LM versions could carry the decoder's running state into a new
+ * conversation (google-ai-edge/LiteRT-LM#3165). LiteRT-LM 0.20.1 clears that state at step zero. The app still uses
+ * one conversation per load: before a new photo or after a stopped or failed turn, [prepare] closes the model,
+ * loads it again and opens a new conversation.
  *
  * One caller at a time: the screen runs one job, the check runs its steps in order.
  */

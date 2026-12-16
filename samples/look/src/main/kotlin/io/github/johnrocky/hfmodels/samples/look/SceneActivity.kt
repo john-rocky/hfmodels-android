@@ -57,7 +57,8 @@ import java.util.Locale
  * `--es footer <text>` adds one small line under the input; `--es endline <text>` replaces it, larger, once a find
  * has settled. `--es device <name>` names the phone in the top line.
  *
- *     adb shell am start -n io.github.johnrocky.hfmodels.samples.look/.SceneActivity \
+ *     # APP_ID is the installed package name.
+ *     adb shell am start -n $APP_ID/io.github.johnrocky.hfmodels.samples.look.SceneActivity \
  *         --es model lfm2.5-vl-450m --es kind find --es photo scenes/keys.jpg --es hint "What are you looking for?" \
  *         --es query keys --ez autoplay true --ei delay 3 --ei typing 90 --es backend gpu
  *

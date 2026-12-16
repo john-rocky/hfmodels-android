@@ -6,13 +6,13 @@
     "compileSdk": 36,
     "minSdk": 31,
     "jdk": "17 (temurin-17.0.16)",
-    "kotlin": "2.3.21 on the root buildscript's classpath (AGP 9.3.1's built-in Kotlin is 2.2.10, which refuses the 2.4 metadata of litertlm-android 0.19.1); the standalone org.jetbrains.kotlin.android plugin must not be applied",
+    "kotlin": "2.3.21 on the root buildscript's classpath (AGP 9.3.1's built-in Kotlin is 2.2.10, which refuses the 2.4 metadata of litertlm-android 0.20.1); the standalone org.jetbrains.kotlin.android plugin must not be applied",
     "gradle_properties": {
       "android.uniquePackageNames": "false (litert 2.2.0 and litert-api 2.2.0 both declare namespace com.google.ai.edge.litert; AGP 9 rejects that by default, measured 2026-09-07)"
     }
   },
   "pins": {
-    "com.google.ai.edge.litertlm:litertlm-android": "0.19.1",
+    "com.google.ai.edge.litertlm:litertlm-android": "0.20.1",
     "org.jetbrains.kotlinx:kotlinx-coroutines-android": "1.11.0",
     "com.google.ai.edge.litert:litert": "2.2.0",
     "com.google.ai.edge.litert:litert-api": "2.2.0 (transitive from litert)"
@@ -142,6 +142,52 @@
           "GOOGLE_TENSOR()"
         ],
         "kotlin_metadata": "2.4.0; the Kotlin 2.2.10 built into AGP 9.3.1 refuses it on Gradle's default compiler execution strategy ('binary version of its metadata is 2.4.0, expected version is 2.2.0'); Kotlin 2.3.21 on the buildscript classpath compiles it with no flag"
+      },
+      "0.20.1": {
+        "source": "https://dl.google.com/android/maven2/com/google/ai/edge/litertlm/litertlm-android/0.20.1/litertlm-android-0.20.1.aar",
+        "aar_bytes": 10069733,
+        "github_tag": "v0.20.1 (2026-12-07)",
+        "min_sdk": 24,
+        "pom_deps": {
+          "litert": "2.4.1",
+          "litert-gpu": "2.4.1",
+          "gson": "2.14.0",
+          "kotlin-reflect": "2.4.0",
+          "kotlinx-coroutines-android": "1.11.0"
+        },
+        "jni": {
+          "arm64-v8a": "liblitertlm_jni.so 10858080 bytes",
+          "x86_64": "liblitertlm_jni.so 11930528 bytes"
+        },
+        "jni_findclass": [
+          "InputData$Audio",
+          "InputData$Image",
+          "InputData$Text",
+          "LiteRtLmJniException",
+          "BenchmarkInfo",
+          "EmbeddingResponse"
+        ],
+        "proguard_txt": false,
+        "capabilities_api": [
+          "hasSpeculativeDecodingSupport()",
+          "supportsThinking()",
+          "supportsFunctionCalling()",
+          "defaultSamplerParams(): SamplerParameters",
+          "isDynamicContext()",
+          "maxVisionTokenBudget()",
+          "visionSignatureSelection()"
+        ],
+        "model_info_api": "ModelInfo.from(path): getModelType(), inputModalities(), maxVisionTokenBudget(), maxContextTokens(), isDynamicContext(), visionSignatureSelection(), minRuntimeVersion(), supportedBackends(modality), npuBrand(modality), socName(modality)",
+        "engine_config": "EngineConfig(modelPath, backend, visionBackend, audioBackend, maxNumTokens, maxNumImages, cacheDir, activationDataType, speculativeDecodingConfig)",
+        "conversation_config": "ConversationConfig(systemInstruction, initialMessages, tools, samplerConfig, automaticToolCalling, channels, extraContext, loraConfig, prefillPrefaceOnInit, maxOutputToken, thinkingConfig, enableResponseFormat, enableSpeculativeDecoding, chatTemplate, speculativeDecodingConfig)",
+        "cancel": "Conversation.cancelProcess()",
+        "backends": [
+          "CPU(threadCount, numOfThreads)",
+          "GPU()",
+          "NPU(nativeLibraryDir)",
+          "GOOGLE_TENSOR()"
+        ],
+        "kotlin_metadata": "2.4.0; Kotlin 2.3.21 on the buildscript classpath compiles it without a metadata flag. Class file major version 69 (Java 25)."
       }
     },
     "litert": {

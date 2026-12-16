@@ -44,11 +44,10 @@ class Reply(
  * The model and the one conversation it holds, for the screen and the device check alike.
  *
  * A conversation opens with a picture and its first question (turn 1: the image and the text); each
- * further question about the same picture is a text-only turn of that conversation. On this model
- * family a new conversation on the same loaded model starts from the previous conversation's state
- * (google-ai-edge/LiteRT-LM#3165), so a loaded model holds one conversation only: a new picture, or a
- * turn that was stopped or failed (its conversation is then INVALID), closes the model and loads it
- * again before the next conversation opens.
+ * further question about the same picture is a text-only turn of that conversation. Older LiteRT-LM
+ * versions could carry the decoder's running state into a new conversation (google-ai-edge/LiteRT-LM#3165).
+ * LiteRT-LM 0.20.1 clears that state at step zero. The app still reloads before opening a conversation
+ * for a new picture or after a stopped or failed turn.
  *
  * One caller at a time: the screen runs one job, the check runs its steps in order.
  */

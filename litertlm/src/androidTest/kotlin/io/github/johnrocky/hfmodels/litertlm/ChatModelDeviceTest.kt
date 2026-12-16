@@ -385,7 +385,7 @@ class ChatModelDeviceTest {
         {"schema_version": 1, "model_id": "litert-community/Qwen2.5-1.5B-Instruct", "tasks": ["chat"], "default_variant": "q8",
          "license": {"id": "apache-2.0", "url": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct"},
          "variants": [{"id": "q8", "runtime": "litert_lm", "handler": {"id": "litertlm.conversation", "abi": 1},
-           "runtime_range": {"min_inclusive": "0.19.0", "max_exclusive": "0.20.0"}, "inputs": ["text"],
+           "runtime_range": {"min_inclusive": "0.19.0", "max_exclusive": "0.21.0"}, "inputs": ["text"],
            "files": [{"id": "weights", "role": "model", "path": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm", "bytes": 1597922856,
                       "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e"}],
            "default_profile": "cpu",

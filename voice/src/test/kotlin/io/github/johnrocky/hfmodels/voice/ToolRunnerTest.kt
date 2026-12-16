@@ -26,9 +26,9 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * The loop on a scripted model: what the runner sends, runs and streams. LiteRT-LM 0.19.1 ships Java 21
- * class files, so the scenarios (which build its Message and ToolCall) run on a Java 21 test JVM and are
- * skipped on an older one; this class itself names none of its types, so JUnit can list it anywhere.
+ * The loop on a scripted model: what the runner sends, runs and streams. The scenarios construct Message
+ * and ToolCall, which need a JVM that can load the runtime's bytecode. This class does not reference those
+ * types, so JUnit can list the tests even on an older JVM.
  */
 class ToolRunnerTest {
     @Test fun runtimeCallsRunAndTheirResultsGoBackAsOneToolMessage() = scenario { runtimeCallsRunAndTheirResultsGoBackAsOneToolMessage() }
@@ -66,11 +66,14 @@ class ToolRunnerTest {
     }
 }
 
-/** LiteRT-LM 0.19.1's classes are Java 21 bytecode (class file 65); a Java 17 test JVM cannot load them. */
-internal fun assumeLiteRtLmClasses() = assumeTrue(
-    "LiteRT-LM 0.19.1 ships Java 21 class files; run on a Java 21 test JVM (-Dorg.gradle.java.home=<jdk 21>)",
-    (System.getProperty("java.specification.version")?.toIntOrNull() ?: 0) >= 21,
-)
+/** LiteRT-LM 0.20.1 ships class file version 69. Older runtime pins can use an older test JVM. */
+internal fun assumeLiteRtLmClasses() {
+    try {
+        Class.forName("com.google.ai.edge.litertlm.Message", false, ToolRunnerTest::class.java.classLoader)
+    } catch (e: UnsupportedClassVersionError) {
+        assumeTrue("Run the voice scenarios on a test JVM that supports the runtime (JDK 25 for 0.20.1): ${e.message}", false)
+    }
+}
 
 internal class ToolRunnerScenarios {
     /** Each stream() call replays the next list of chunks and records the message it was given. */

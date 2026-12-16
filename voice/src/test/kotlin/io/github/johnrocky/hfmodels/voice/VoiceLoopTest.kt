@@ -34,7 +34,7 @@ import org.junit.Test
 /**
  * The loop's sentences on a scripted reply (the events a ToolRunner streams), a recording speaker and player: no
  * model and no LiteRT-LM class, so these run on any JVM. The real ToolRunner's markup handling under the loop is
- * VoiceLoopScenarios' (Java 21).
+ * VoiceLoopScenarios' (JDK 25 with the current runtime pin).
  */
 class VoiceLoopTest {
     private val runnerTiming = TurnTiming(firstTokenMs = 5.0, replyMs = 9.0, chunks = 3, chars = 40, toolCalls = 0, turns = 1, decodeMs = 4.0)

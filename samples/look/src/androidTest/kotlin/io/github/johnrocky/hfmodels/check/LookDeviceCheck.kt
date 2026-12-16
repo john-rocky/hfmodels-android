@@ -56,7 +56,7 @@ import org.junit.runner.RunWith
  *   the model's answer is not the app's to guarantee);
  * - follow-up: "What colour is the sign?" about the same photo, a text-only turn of the same conversation: text;
  * - stop: a third question cancelled after its first chunk; its conversation closes; the model loads again and a
- *   new conversation opens (one conversation per load, google-ai-edge/LiteRT-LM#3165), as the screen does after a
+ *   new conversation opens, as the screen does after a
  *   Stop, and the first question again goes into it and answers;
  * - release: close, and close again, without an exception;
  *
@@ -70,11 +70,12 @@ import org.junit.runner.RunWith
  *   ./gradlew :samples:look:assembleDebug :samples:look:assembleDebugAndroidTest
  *   adb install -r samples/look/build/outputs/apk/debug/look-debug.apk
  *   adb install -r samples/look/build/outputs/apk/androidTest/debug/look-debug-androidTest.apk
- *   adb shell am start -n io.github.johnrocky.hfmodels.samples.look/.MainActivity   # creates the files dir the push needs
- *   adb push MiniCPM-V-4.7-1B-VL_int8.litertlm /sdcard/Android/data/io.github.johnrocky.hfmodels.samples.look/files/
+ *   # APP_ID and TEST_ID are the installed app and instrumentation package names.
+ *   adb shell am start -n $APP_ID/io.github.johnrocky.hfmodels.samples.look.MainActivity   # creates the files dir the push needs
+ *   adb push MiniCPM-V-4.7-1B-VL_int8.litertlm /sdcard/Android/data/$APP_ID/files/
  *   adb shell am instrument -w -e class io.github.johnrocky.hfmodels.check.LookDeviceCheck \
  *       -e backend gpu -e network offline -e variant vl_int8 \
- *       io.github.johnrocky.hfmodels.samples.look.test/androidx.test.runner.AndroidJUnitRunner
+ *       $TEST_ID/androidx.test.runner.AndroidJUnitRunner
  *   adb logcat -d -s hfmodels-check | grep RESULT
  *
  * The check puts the sign into MediaStore under Pictures/hfmodels-look-check/ and deletes it at the end;
@@ -363,7 +364,7 @@ class LookDeviceCheck {
  * Deletes the photo LookDeviceCheck left in MediaStore with keep_photo=true (after the picker was shown):
  *
  *   adb shell am instrument -w -e class io.github.johnrocky.hfmodels.check.LookCheckPhotos \
- *       io.github.johnrocky.hfmodels.samples.look.test/androidx.test.runner.AndroidJUnitRunner
+ *       $TEST_ID/androidx.test.runner.AndroidJUnitRunner
  */
 @RunWith(AndroidJUnit4::class)
 class LookCheckPhotos {

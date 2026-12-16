@@ -27,10 +27,8 @@ import kotlinx.coroutines.withContext
  * runner.turn("Wake me up at six fifteen.").collect { e -> if (e is ToolEvent.Done) speak(e.reply) }
  * ```
  *
- * Each [turn] opens its own conversation and closes it at the end, so no history is kept between
- * requests. On a model whose layers keep a running state (linear attention, SSM, short convolutions)
- * a new conversation on the same loaded model may still start from the previous one's state under
- * LiteRT-LM 0.16.1 to 0.17.1 (google-ai-edge/LiteRT-LM#3165); compare its answers with a fresh load.
+ * Each [turn] opens its own conversation and closes it at the end. LiteRT-LM 0.20.1 clears the
+ * decoder's running state at the start of a new conversation (google-ai-edge/LiteRT-LM#3165).
  * One turn at a time per model (the chat model's own rule).
  */
 class ToolRunner(

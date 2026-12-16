@@ -24,6 +24,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
+    lint {
+        // MainActivity extends ComponentActivity and has no fragments.
+        disable += "InvalidFragmentVersionForActivityResult"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
