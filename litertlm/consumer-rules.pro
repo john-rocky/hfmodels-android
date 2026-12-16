@@ -11,3 +11,8 @@
 # Cost: the AAR's classes.jar only (the 21 MB of native code is unaffected).
 -keep class com.google.ai.edge.litertlm.** { *; }
 -keepclasseswithmembernames class com.google.ai.edge.litertlm.** { native <methods>; }
+# litertlm-android 0.20.1 -> litert -> litert-api 2.4.1 -> com.google.android.play:ai-delivery -> WorkManager + Room.
+# Under R8 the process dies in androidx.startup ("Failed to create an instance of class
+# androidx.work.impl.WorkDatabase"), because the generated class loses its no-argument constructor (measured
+# 2026-12-17, Galaxy S26, samples/pong release). 0.19.1 did not bring LiteRT, so a chat-only app did not need this.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
