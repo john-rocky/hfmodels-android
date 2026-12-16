@@ -107,7 +107,7 @@ On a Galaxy S26 in airplane mode, with LiteRT-LM 0.16.1, the first sound came 2.
 
 ## Samples
 
-Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Find in photo also comes as an APK on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
+Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Find in photo and Page Reader also come as APKs on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
 
 | To try | Open | What it does |
 |---|---|---|

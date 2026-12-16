@@ -45,6 +45,7 @@ class MainActivity : Activity() {
   private var takeInput: String? = null
   private var takeRunsLeft = 0
   private var takeRun = 0
+  private var ticker: Runnable? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -138,14 +139,15 @@ class MainActivity : Activity() {
     val model = OcrModel.entries[models.selectedItemPosition]
     clearReadResult()
     val tapMillis = SystemClock.elapsedRealtime()
-    val ticker = object : Runnable {
+    val secondsTicker = object : Runnable {
       override fun run() {
         if (isDestroyed || timing.visibility == View.VISIBLE) return
         status.text = "Reading on this phone's CPU… ${(SystemClock.elapsedRealtime() - tapMillis) / 1000} s"
         status.postDelayed(this, 1000)
       }
     }
-    status.postDelayed(ticker, 1000)
+    ticker = secondsTicker
+    status.postDelayed(secondsTicker, 1000)
     runWorker("Checking ${model.displayName}…", {
       ModelHost.read(modelOwner, applicationContext.filesDir, model, png, tappedAt, onVerified = {
         runOnUiThread { if (!isDestroyed && !status.text.endsWith(" s")) status.text = "Reading on this phone's CPU…" }
@@ -164,7 +166,7 @@ class MainActivity : Activity() {
         }
       })
     }) { result ->
-      status.removeCallbacks(ticker)
+      stopTicker()
       endStream()
       status.text = if (result.text.isBlank()) "${model.displayName} returned no text." else "Read with ${model.displayName}."
       timing.text = "${result.timing} · on this phone's CPU · offline"
@@ -188,6 +190,12 @@ class MainActivity : Activity() {
         nextTakeRun(4000)
       }
     }
+  }
+
+  /** Stops the seconds count, so it cannot write over the result line or an error. */
+  private fun stopTicker() {
+    ticker?.let(status::removeCallbacks)
+    ticker = null
   }
 
   private fun endStream() {
@@ -228,6 +236,7 @@ class MainActivity : Activity() {
           result.fold(
             onSuccess = show,
             onFailure = {
+              stopTicker()
               clearReadResult()
               status.text = it.message ?: "The operation failed."
             },
