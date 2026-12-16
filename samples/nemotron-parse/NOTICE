@@ -1,0 +1,16 @@
+Nemotron Parse Android sample, licensed under Apache-2.0.
+
+The application downloads three LiteRT graphs from
+https://huggingface.co/litert-community/NVIDIA-Nemotron-Parse-2.0 .
+They are converted from NVIDIA-Nemotron-Parse-2.0, Copyright 2026 NVIDIA
+Corporation & Affiliates, licensed under OpenMDW-1.1. See the model LICENSE.
+
+The application downloads NVIDIA's unchanged tokenizer.json from the same
+repository. NVIDIA distributes this tokenizer under Creative Commons
+Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/ .
+The publisher revision for the checkpoint and tokenizer is
+https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-2.0/tree/4e021c03edc92e715d5d788921a927d0cbb4b4d1 .
+
+The rain gauge and harbor table images are English example pages created
+for this sample and its reference tests. PNG decoding uses PNGJ by
+Hernán J. González, distributed under Apache-2.0.

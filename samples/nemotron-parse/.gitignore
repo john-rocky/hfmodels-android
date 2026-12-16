@@ -1,0 +1,7 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+# The example pages in the app and the reference pages of the tests
+!app/src/main/assets/examples/*.png
+!app/src/test/resources/pages/*.png

@@ -1,0 +1,73 @@
+{
+  "ids": [
+    2,
+    0,
+    50004,
+    50008,
+    50001,
+    50010,
+    50172,
+    51236,
+    25,
+    19597,
+    4422,
+    1849,
+    50436,
+    51276,
+    52316,
+    221,
+    221,
+    50171,
+    51346,
+    1246,
+    799,
+    286,
+    4422,
+    377,
+    286,
+    28277,
+    3723,
+    36,
+    50,
+    6463,
+    52,
+    381,
+    4371,
+    1895,
+    1586,
+    286,
+    1484,
+    921,
+    434,
+    774,
+    283,
+    36,
+    50642,
+    51406,
+    52315,
+    2
+  ],
+  "text": "<x_0.1572><y_0.157># Rain gauge log<x_0.415><y_0.1883><class_Title>\n\n<x_0.1562><y_0.243>We set the gauge on the garden wall.<br> The blue mark shows the water level at noon.<x_0.6162><y_0.2898><class_Text>",
+  "blocks": [
+    {
+      "label": "Title",
+      "box": [
+        101.58080000000001,
+        161.536,
+        530.56,
+        225.6384
+      ],
+      "text": "# Rain gauge log"
+    },
+    {
+      "label": "Text",
+      "box": [
+        99.91680000000004,
+        337.664,
+        865.3568,
+        433.5104
+      ],
+      "text": "We set the gauge on the garden wall.<br> The blue mark shows the water level at noon."
+    }
+  ]
+}
