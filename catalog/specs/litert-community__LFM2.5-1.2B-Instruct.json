@@ -1,6 +1,6 @@
 {
   "model_id": "litert-community/LFM2.5-1.2B-Instruct",
-  "revision": "8dde2fe485d2127f2a3861c3184cc882ba3764eb",
+  "revision": "7a6204d4189f9ee83f20ed380007194866c3b94f",
   "tasks": [
     "chat"
   ],
@@ -20,7 +20,7 @@
       },
       "runtime_range": {
         "min_inclusive": "0.16.0",
-        "max_exclusive": "0.20.0"
+        "max_exclusive": "0.21.0"
       },
       "inputs": [
         "text"
@@ -99,7 +99,7 @@
       },
       "runtime_range": {
         "min_inclusive": "0.16.0",
-        "max_exclusive": "0.20.0"
+        "max_exclusive": "0.21.0"
       },
       "inputs": [
         "text"
@@ -155,7 +155,7 @@
       },
       "runtime_range": {
         "min_inclusive": "0.16.0",
-        "max_exclusive": "0.20.0"
+        "max_exclusive": "0.21.0"
       },
       "inputs": [
         "text"

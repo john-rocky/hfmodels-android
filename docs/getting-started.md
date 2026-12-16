@@ -26,7 +26,7 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 }
-dependencies { implementation("io.github.john-rocky.hfmodels:hfmodels-litertlm:0.3.0") }
+dependencies { implementation("io.github.john-rocky.hfmodels:hfmodels-litertlm:0.3.1") }
 ```
 
 That one line brings `hfmodels-core`, `litertlm-android` and `kotlinx-coroutines-android 1.11.0` (the version the runtime's bytecode needs). Toolchain this was built with: AGP 9.3.1, Gradle 9.7.0, compileSdk 36, JDK 17, Kotlin 2.3.21 on the root buildscript's classpath (`classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21")`). An app that applies `org.jetbrains.kotlin.plugin.compose` gives it the same version. An app needs Kotlin 2.3.0 or newer: `litertlm-android` carries Kotlin 2.4 metadata, and AGP 9.3.1's built-in Kotlin, 2.2.10, refuses it. Do not apply the standalone `org.jetbrains.kotlin.android` plugin. The SDK's manifest declares the GPU's `uses-native-library` entries and `INTERNET` (the first download only); its consumer R8 rules keep what the runtime's JNI looks up by name — with `minifyEnabled true` and nothing else, generation works.
@@ -75,7 +75,7 @@ suspend fun firstReply(context: Context) {
         val chat = models.fromPretrained(
             ModelRef(
                 "litert-community/LFM2.5-1.2B-Instruct",
-                revision = "8dde2fe485d2127f2a3861c3184cc882ba3764eb",
+                revision = "7a6204d4189f9ee83f20ed380007194866c3b94f",
                 variant = "int4_gpu",
             ),
             Tasks.Chat,
@@ -99,7 +99,7 @@ suspend fun firstReply(context: Context) {
 }
 ```
 
-The pinned repo's [`hfmodels.json`](https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct/blob/8dde2fe485d2127f2a3861c3184cc882ba3764eb/hfmodels.json)
+The pinned repo's [`hfmodels.json`](https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct/blob/7a6204d4189f9ee83f20ed380007194866c3b94f/hfmodels.json)
 selects `LFM2.5-1.2B-Instruct_int4_gpu.litertlm`, SHA-256
 `8d3a4d73e121166ad377e9c51148d38ee383c223661f4219e01f22a0fe1d4a1a`.
 The GPU language profile uses a 4,096-token context and the default 256-token output cap.

@@ -40,10 +40,9 @@ class BundledCatalogTest {
             val v = e.descriptor.variant(null)!!
             assertTrue(v.files.all { it.bytes > 0 && it.sha256.length == 64 })
             // Each entry is checked against the version its runtime is pinned to (gradle.properties).
-            // Two are refused there: the Qwen3-4B-Instruct-2507 file needs an earlier runtime (its entry's provenance says why),
-            // and the hfmodels.json in LFM2.5-1.2B-Instruct's own repo, which wins over this entry, stops before 0.20.0.
+            // One is refused there: the Qwen3-4B-Instruct-2507 file needs an earlier runtime (its entry's provenance says why).
             val pinned = mapOf("litert_lm" to "0.20.1", "litert" to "2.2.0").getValue(v.runtime)
-            val refused = setOf("litert-community/Qwen3-4B-Instruct-2507", "litert-community/LFM2.5-1.2B-Instruct")
+            val refused = setOf("litert-community/Qwen3-4B-Instruct-2507")
             assertEquals(e.modelId !in refused, v.runtimeRange.contains(pinned))
             // A transcriber reads audio; every other task reads text.
             assertTrue(v.profile(v.defaultProfile)!!.enabledInputs.contains(if ("transcribe" in e.descriptor.tasks) InputKind.AUDIO else InputKind.TEXT))
