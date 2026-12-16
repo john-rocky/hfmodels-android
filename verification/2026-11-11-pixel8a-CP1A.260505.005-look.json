@@ -1,0 +1,13 @@
+{
+  "model_id": "litert-community/MiniCPM-V-4.7-1B",
+  "model_commit": "8298b1bd5531737290a09da5f7a66402e49e7a7d",
+  "variant": "vl_int8vis",
+  "profile": "cpu",
+  "level": "MAINTAINER_TESTED",
+  "device": "Pixel 8a",
+  "os_build": "CP1A.260505.005",
+  "runtime": "litert_lm 0.19.1",
+  "result": "PASS",
+  "date": "2026-11-11",
+  "evidence": "tested-runtime-matrix.json (samples/look LookDeviceCheck on the Pixel 8a)"
+}

@@ -1,0 +1,13 @@
+{
+  "model_id": "litert-community/MiniCPM-V-4.7-1B",
+  "model_commit": "8298b1bd5531737290a09da5f7a66402e49e7a7d",
+  "variant": "vl_int8",
+  "profile": "gpu",
+  "level": "MAINTAINER_TESTED",
+  "device": "Galaxy S26",
+  "os_build": "BP4A.251205.006.S942QOPS1AZH9",
+  "runtime": "litert_lm 0.16.1",
+  "result": "PASS",
+  "date": "2026-10-14",
+  "evidence": "samples/look/README.md (2026-10-14 Galaxy S26 GPU device check)"
+}

@@ -42,13 +42,15 @@ Speech longer than 15 s is cut at 15 s (the speech model's window), and each par
 | English voice | [`litert-community/kitten-tts-nano-0.8`](https://huggingface.co/litert-community/kitten-tts-nano-0.8) @ 2c5b198f | `fp32`: 8 files | 94 MB | CPU, LiteRT 2.2.0 (`Speak`) | Apache-2.0 (from `KittenML/kitten-tts-nano-0.8-fp32`) |
 
 - **Qwen3-ASR-1.7B** in its 15 s file: one message holds one utterance of up to 15 s, and the button fixes the language (`language French<asr_text>` in the same message as the audio, the model card's form; the answer is then the transcript). The repo has no `hfmodels.json`: the sample passes a descriptor of its own (`src/main/assets/descriptors/`, `LoadOptions.descriptorJson`) with its own handler (`Qwen3Asr.kt`), so the SDK still checks the sha256, imports a pushed copy and loads offline. hfmodels' `Tasks.Chat` takes no audio in this release, so the handler builds LiteRT-LM's `Engine` itself, on the runtime the SDK links. The first load writes the CPU weight caches into the app's cache dir.
-- **Hy-MT2-1.8B** (a translation model, not a chat model) by id from the SDK's bundled catalog, which pins it at 0d2c5681 for LiteRT-LM 0.16.1 up to, but not including, 0.20.0. One request, one new conversation with the model card's prompt (`Translate the following text into English. Note that you should **only output the translated result without any additional explanation**:`, an empty line, the text): a second message in the same conversation fails (LiteRT-LM #3166). Greedy. On the GPU, two fixed Spanish sentences are translated at load and must come back as English about a station and a thank-you; otherwise the model loads on the CPU, and the failure is kept for this phone build, runtime and model. On the Galaxy S26 the check passed at every GPU load of the runs above (`gpu_check="pass"`); a load asked for on the CPU (`--es mt_backend cpu`) skips it.
+- **Hy-MT2-1.8B** (a translation model, not a chat model) by id from the SDK's bundled catalog, which pins it at 0d2c5681 for LiteRT-LM 0.16.1 up to, but not including, 0.21.0. One request, one new conversation with the model card's prompt (`Translate the following text into English. Note that you should **only output the translated result without any additional explanation**:`, an empty line, the text): a second message in the same conversation fails (LiteRT-LM #3166). Greedy. On the GPU, two fixed Spanish sentences are translated at load and must come back as English about a station and a thank-you; otherwise the model loads on the CPU, and the failure is kept for this phone build, runtime and model. On the Galaxy S26 the check passed at every GPU load of the runs above (`gpu_check="pass"`); a load asked for on the CPU (`--es mt_backend cpu`) skips it.
 - **Kitten TTS nano 0.8** says the English piece by piece while the rest is still being translated: the first piece ends at the first comma, semicolon or colon after four words, the next ones at sentence ends. Before that the English is rewritten into what its front-end can say (`EnglishSpeech.kt`: "I’m" -> "I'm", "3:15 p.m." -> "three fifteen PM", "€23.50" -> "23 euros 50", "21st", "Mr.", accents). There is no French or Spanish voice in this sample: Kitten speaks English only, so English to French or Spanish is shown as text.
 
 ## Build and install
 
+Qwen3-ASR has not run on LiteRT-LM 0.20.1 here yet, so build this sample with 0.19.1; the repo's default is 0.20.1.
+
 ```sh
-./gradlew :samples:translate:assembleDebug
+./gradlew :samples:translate:assembleDebug -PlitertlmVersion=0.19.1
 adb install -r samples/translate/build/outputs/apk/debug/translate-debug.apk
 adb shell pm grant io.github.johnrocky.hfmodels.samples.translate android.permission.RECORD_AUDIO
 ```
@@ -115,7 +117,7 @@ For scripted runs of the debug build (`adb shell am start -n $P/.MainActivity <e
 The fixtures are made on a Mac by `fixtures/make_fixtures.sh` (macOS `say` voices, ffmpeg, python3): for each pair the ten sentences of `sentences.tsv`, silence, quiet noise, 35 s of speech, a sentence in the other language and `pause_resume.wav`, 16 kHz mono 16-bit, next to `sentences.tsv` and `pause_resume.tsv`. On the Mac that made the fixtures the device checks used (macOS 27.0, ffmpeg 9.0.1), the script gives the same 30 WAVs, byte for byte (`fixtures/SHA256SUMS`). The check also reads `mac_asr.tsv` (id, a transcript to print beside the phone's) when it is there; it is not needed.
 
 ```sh
-./gradlew :samples:translate:assembleDebug :samples:translate:assembleDebugAndroidTest
+./gradlew :samples:translate:assembleDebug :samples:translate:assembleDebugAndroidTest -PlitertlmVersion=0.19.1
 adb install -r samples/translate/build/outputs/apk/debug/translate-debug.apk
 adb install -r samples/translate/build/outputs/apk/androidTest/debug/translate-debug-androidTest.apk
 bash samples/translate/fixtures/make_fixtures.sh fx

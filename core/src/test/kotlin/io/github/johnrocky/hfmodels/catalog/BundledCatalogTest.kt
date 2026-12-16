@@ -40,15 +40,42 @@ class BundledCatalogTest {
             val v = e.descriptor.variant(null)!!
             assertTrue(v.files.all { it.bytes > 0 && it.sha256.length == 64 })
             // Each entry is checked against the version its runtime is pinned to (gradle.properties).
-            // The Qwen3-4B-Instruct-2507 file requires an earlier runtime, as its entry's provenance explains.
+            // Two are refused there: the Qwen3-4B-Instruct-2507 file needs an earlier runtime (its entry's provenance says why),
+            // and the hfmodels.json in LFM2.5-1.2B-Instruct's own repo, which wins over this entry, stops before 0.20.0.
             val pinned = mapOf("litert_lm" to "0.20.1", "litert" to "2.2.0").getValue(v.runtime)
-            assertEquals(e.modelId != "litert-community/Qwen3-4B-Instruct-2507", v.runtimeRange.contains(pinned))
+            val refused = setOf("litert-community/Qwen3-4B-Instruct-2507", "litert-community/LFM2.5-1.2B-Instruct")
+            assertEquals(e.modelId !in refused, v.runtimeRange.contains(pinned))
             // A transcriber reads audio; every other task reads text.
             assertTrue(v.profile(v.defaultProfile)!!.enabledInputs.contains(if ("transcribe" in e.descriptor.tasks) InputKind.AUDIO else InputKind.TEXT))
         }
         assertTrue(c.find("litert-community/gemma-4-E2B-it-litert-lm", "b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1") != null)
         assertTrue(c.defaultBinding("litert-community/Qwen2.5-1.5B-Instruct") != null)
         assertTrue(c.find("litert-community/LFM2.5-VL-1.6B", "a2178688655510ef6c3043ce4bdfc2ce9a917689")!!.descriptor.variant("int4")!!.inputs.contains(InputKind.IMAGE))
+    }
+
+    @Test fun miniCpmVisionVariantsUseThePinnedCatalogEntry() {
+        val catalog = Catalog.parse(asset.readText())
+        val miniCpm = requireNotNull(catalog.defaultBinding("litert-community/MiniCPM-V-4.7-1B"))
+        assertEquals("8298b1bd5531737290a09da5f7a66402e49e7a7d", miniCpm.modelCommit)
+        assertEquals("vl_int8vis", miniCpm.descriptor.defaultVariant)
+        val large = requireNotNull(miniCpm.descriptor.variant("vl_int8"))
+        val small = requireNotNull(miniCpm.descriptor.variant("vl_int8vis"))
+        assertTrue(listOf(large, small).all { InputKind.IMAGE in it.inputs && it.runtimeRange.contains("0.20.1") })
+        assertEquals(listOf("cpu"), small.profiles.map { it.id })
+        assertTrue(small.profiles.single().verification.any { it.device == "Pixel 8a" && it.result == "PASS" })
+    }
+
+    @Test fun lfm3UsesInt8ByDefaultAndKeepsBothCpuAndGpuProfiles() {
+        val catalog = Catalog.parse(asset.readText())
+        val lfm = requireNotNull(catalog.defaultBinding("litert-community/LFM3-1.7B-LiteRT"))
+        assertEquals("d2669d42afebbb04551ebd80cf26230dd994755e", lfm.modelCommit)
+        assertEquals("int8_ekv4096", lfm.descriptor.defaultVariant)
+        for (window in listOf(4096, 2048)) {
+            val variant = requireNotNull(lfm.descriptor.variant("int8_ekv$window"))
+            assertEquals("LFM3-1.7B_int8_ekv$window.litertlm", variant.files.single().path)
+            assertEquals(listOf("gpu", "cpu"), variant.profiles.map { it.id })
+            assertEquals("cpu", variant.defaultProfile)
+        }
     }
 
     /** The speech repos carry hfmodels.json at the commits these entries pin; the entries are those descriptors as published, plus the device gate's records. */
