@@ -2,7 +2,7 @@
 
 **First model: [LFM2.5-1.2B-Instruct](https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct).**
 This walkthrough was checked with the published **0.1.1** SDK ("Verification" below); the
-Gradle line names the current release, **0.3.0**. Start on a physical **Pixel 8a
+Gradle line names the current release, **0.3.1**. Start on a physical **Pixel 8a
 (8 GB RAM), Android 16 / API 36, build CP1A.260505.005**, the configuration verified below
 for 0.1.1; with LiteRT-LM 0.19.1 the same steps ran on a Pixel 11 Pro.
 The SDK's installation floor is Android 12 / API 31, `arm64-v8a`; other devices and OS
@@ -39,7 +39,7 @@ Check the resolved versions in an existing app before running it:
 
 This walkthrough was checked with `hfmodels-core` **0.1.1**, `hfmodels-litertlm` **0.1.1**,
 `litertlm-android` **0.16.1** and `kotlinx-coroutines-android` / `core-jvm` **1.11.0**.
-Version 0.3.0 brings `litertlm-android` **0.19.1**, the same coroutines version, and Kotlin stdlib / reflect **2.4.0**.
+Version 0.3.1 brings `litertlm-android` **0.20.1**, the same coroutines version, and Kotlin stdlib / reflect **2.4.0**.
 If the report selects other versions than your release brings, reconcile the app's existing pins first.
 These versions come from the [published SDK POM](https://repo1.maven.org/maven2/io/github/john-rocky/hfmodels/hfmodels-litertlm/0.1.1/hfmodels-litertlm-0.1.1.pom)
 and AAR, checked on 2026-09-09. The sample's Maven dependency graph also resolves
