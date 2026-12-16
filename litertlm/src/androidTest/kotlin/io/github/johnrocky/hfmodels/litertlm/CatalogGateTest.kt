@@ -31,6 +31,8 @@ import org.junit.runner.RunWith
  *   entries   comma-separated model ids to gate (default: all)
  *   profiles  comma-separated profile ids (default: every profile of the default variant)
  *   variants  comma-separated variant ids (default: the default variant)
+ *   descriptor  `catalog` = load with the bundled entry's descriptor even when the model repo has its own
+ *             hfmodels.json at that commit (to check a new runtime range before the repo's file is updated)
  *   image     path of a test image on the device (default /data/local/tmp/hfmodels/sample.png)
  * One RESULT line per (entry, variant, profile) under tag "hfmodels-a3"; tools/gate_to_verification.py
  * turns them into verification records. Times are one-shot wall clock.
@@ -46,6 +48,7 @@ class CatalogGateTest {
     private val profiles = args.getString("profiles")?.split(',')?.map { it.trim() }?.toSet()
     private val variants = args.getString("variants")?.split(',')?.map { it.trim() }?.toSet()
     private val keep = args.getString("keep") == "true"
+    private val catalogDescriptor = args.getString("descriptor") == "catalog"
     private val image = File(args.getString("image") ?: "/data/local/tmp/hfmodels/sample.png")
 
     @Test fun gateEveryEntry(): Unit = runBlocking {
@@ -66,7 +69,7 @@ class CatalogGateTest {
                     val t0 = SystemClock.elapsedRealtime()
                     try {
                         val ref = ModelRef(entry.modelId, revision = entry.modelCommit, variant = variantId)
-                        val opts = LoadOptions(backendPolicy = BackendPolicy.RequireProfile(profileId))
+                        val opts = LoadOptions(backendPolicy = BackendPolicy.RequireProfile(profileId), descriptorJson = if (catalogDescriptor) entry.descriptorJson else null)
                         val p = models.inspect(ref, Tasks.Chat, opts)
                         plan = p
                         Log.i(TAG, "PLAN $label files=${p.files.map { "${it.path}:${it.bytes}:${if (it.cached) "cached" else "fetch"}" }} descriptor=${p.descriptorOrigin.repo}@${p.descriptorOrigin.commit.take(8)} sha=${p.descriptorSha256.take(8)}")

@@ -29,7 +29,7 @@ import io.github.johnrocky.hfmodels.speech.Transcriber      // 0.2.0: also Trans
 import io.github.johnrocky.hfmodels.speech.Speaker          // 0.2.0: also SpeechAudio, SpeechTiming
 import io.github.johnrocky.hfmodels.voice.VoiceLoop         // 0.2.0, module hfmodels-voice: also VoiceLoopConfig, Endpointer, SentenceSplitter, MicSource, SpeechPlayer
 import io.github.johnrocky.hfmodels.voice.ToolRunner        // 0.2.0: also VoiceTool, ToolParam, ToolArgs, PhoneTools, ToolFormat, ToolEvent, TurnTiming
-// runtime types that cross the SDK boundary (LiteRT-LM 0.19.1, brought in as an `api` dependency)
+// runtime types that cross the SDK boundary (LiteRT-LM 0.20.1, brought in as an `api` dependency)
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -150,7 +150,7 @@ session.stream(Message.tool(Contents.of(answers))).collect { m -> append(m.text)
 - A `Message.tool(…)` whose contents are not all `Content.ToolResponse` fails with `INVALID_INPUT` before any native call, and the session stays READY.
 - `extraContext` (values the chat template reads, such as `tools` and `enable_thinking` for a template that lists the tools itself) passes through. `enableResponseFormat` and `loraConfig` are still refused with `UNSUPPORTED_CONFIGURATION`; on 0.1.2 and earlier `tools` is refused too.
 
-## Runtime types an app touches (LiteRT-LM 0.19.1)
+## Runtime types an app touches (LiteRT-LM 0.20.1)
 
 ```kotlin
 Contents.of(text: String): Contents                 // the usual prompt

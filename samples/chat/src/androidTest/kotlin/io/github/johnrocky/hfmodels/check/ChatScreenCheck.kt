@@ -28,8 +28,9 @@ import org.junit.runner.RunWith
  * (time on screen after each answer, default 4000).
  *
  * With stop_after_first=true, the check sends a counting prompt after the first complete answer
- * and presses Stop while text is streaming. The next requested prompt uses the screen's new
- * conversation on the same loaded model. Supply at least two prompts for this path.
+ * and presses Stop while the model is replying: when text appears, or after STOP_AFTER_MS when the
+ * model is still reasoning (the screen shows no text then). The next requested prompt uses the
+ * screen's new conversation on the same loaded model. Supply at least two prompts for this path.
  *
  * Screenshots go in the target app's external files directory under screens/. The status, answer
  * and timing shown by the app are logged in RESULT lines under hfmodels-check.
@@ -95,6 +96,7 @@ class ChatScreenCheck {
     private fun stopReply(screen: ActivityScenario<MainActivity>) {
         val replyStart = sendPrompt(screen, "Count from 1 to 400, separated by commas, with no other text.")
         var pressed = false
+        val start = SystemClock.elapsedRealtime()
         val deadline = SystemClock.elapsedRealtime() + TIMEOUT_MS
         do {
             var ended = false
@@ -102,7 +104,8 @@ class ChatScreenCheck {
                 val stop = activity.findViewById<Button>(R.id.stop)
                 ended = !stop.isEnabled
                 val transcript = activity.findViewById<TextView>(R.id.transcript).text
-                if (!ended && transcript.length > replyStart) pressed = stop.performClick()
+                val replying = transcript.length > replyStart || SystemClock.elapsedRealtime() - start > STOP_AFTER_MS
+                if (!ended && replying) pressed = stop.performClick()
             }
             if (pressed || ended) break
             SystemClock.sleep(20)
@@ -161,6 +164,7 @@ class ChatScreenCheck {
 
     private fun saveScreenshot(step: String): File {
         instrumentation.waitForIdleSync()
+        SystemClock.sleep(FRAME_MS) // the last text change is set on the views before it is drawn
         val external = checkNotNull(instrumentation.targetContext.getExternalFilesDir(null))
         val dir = File(external, "screens")
         check(dir.isDirectory || dir.mkdirs()) { "Could not create $dir" }
@@ -195,6 +199,8 @@ class ChatScreenCheck {
         const val TAG = "hfmodels-check"
         const val DEFAULT_PROMPT = "What is 17 + 25? Answer briefly."
         const val TIMEOUT_MS = 600_000L
+        const val STOP_AFTER_MS = 5_000L
+        const val FRAME_MS = 500L
         val TIMING = Regex("""(?:^|\n)(\[(?:first token |no text · )[^\n]*])$""")
         val REASONING = Regex("""\n?\[\d+ characters of reasoning kept out of the answer]$""")
     }

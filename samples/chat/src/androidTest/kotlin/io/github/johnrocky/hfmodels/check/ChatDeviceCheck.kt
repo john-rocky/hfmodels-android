@@ -17,6 +17,7 @@ import io.github.johnrocky.hfmodels.ModelRef
 import io.github.johnrocky.hfmodels.Tasks
 import io.github.johnrocky.hfmodels.litertlm.SessionState
 import io.github.johnrocky.hfmodels.litertlm.text
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -117,7 +118,7 @@ class ChatDeviceCheck {
             // Stop: cancel the collecting coroutine mid-reply; chunks must stop and the session becomes INVALID.
             val s2 = model.createConversation(config)
             var n = 0
-            val job = launch { runCatching { s2.stream(Contents.of("Count from 1 to 400, separated by commas, with no other text.")).collect { n++ } } }
+            val job = launch(Dispatchers.Default) { runCatching { s2.stream(Contents.of("Count from 1 to 400, separated by commas, with no other text.")).collect { n++ } } }
             val stopped = try {
                 withTimeout(120_000) { while (n < 5) delay(20) }
                 job.cancelAndJoin()

@@ -84,15 +84,14 @@ import org.json.JSONObject
  * 1080-pixel-wide phone); the answer box holds [TAKE_ANSWER_LINES] lines and the photo takes the rest; the line with
  * the model and the versions is below it, without the phone's name.
  *
- *     # APP_ID is the installed package name.
- *     adb shell am start -n $APP_ID/io.github.johnrocky.hfmodels.samples.look.MainActivity \
+ *     adb shell am start -n io.github.johnrocky.hfmodels.samples.look/.MainActivity \
  *         --ez take true --es backend gpu --es variant vl_int8 --es network offline
  *
  * Recording mode runs one example and its question by itself (a check, not a take): over the lock screen, system
  * bars hidden, screen kept on, it waits `delay` seconds after READY, then does what a tap on the example and a tap
  * on Ask do. With `--ez take true` as well it runs on the take mode's screen, status bar included:
  *
- *     adb shell am start -n $APP_ID/io.github.johnrocky.hfmodels.samples.look.MainActivity \
+ *     adb shell am start -n io.github.johnrocky.hfmodels.samples.look/.MainActivity \
  *         --ez autostart true --ei delay 3 --es example sign --es question "'What does this sign say?'" \
  *         --es backend gpu --es network offline --es variant vl_int8
  *

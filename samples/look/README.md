@@ -10,10 +10,10 @@ Install the APK from [the release](https://github.com/john-rocky/hfmodels-androi
 
 ```
 python3 samples/look/tools/fetch_examples.py --manifest samples/look/tools/scenes.json
-./gradlew :samples:look:installDebug -PlitertlmVersion=0.20.1
+./gradlew :samples:look:installDebug
 ```
 
-The LFM2.5-VL files need LiteRT-LM 0.20; the repo builds with 0.19.1 by default, hence the flag. In a build with the flag, the "hfmodels look" icon (MiniCPM-V) stops at `RUNTIME_VERSION_MISMATCH`: build without the flag for that screen.
+The LFM2.5-VL files need LiteRT-LM 0.20; the repo builds with 0.20.1.
 
 Tested on a Pixel 11 Pro on 2026-12-15. The APK of release look-find-2 downloaded the 450M from the Hub and loaded it. With the 3B file copied to the phone and the phone in airplane mode, the 3B drew a box on the hand-cream tube for "something for my dry hands" and on the radio for "something to hear the news". A tap on the photo opened the phone's photo picker.
 
