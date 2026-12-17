@@ -454,5 +454,53 @@
     "runtime": "litert_lm 0.20.1",
     "result": "PASS",
     "date": "2026-12-16"
+  },
+  {
+    "model_id": "litert-community/LFM2.5-1.2B-Instruct",
+    "model_commit": "7a6204d4189f9ee83f20ed380007194866c3b94f",
+    "variant": "int4_gpu",
+    "profile": "cpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "litert_lm 0.20.1",
+    "result": "PASS",
+    "date": "2026-12-17"
+  },
+  {
+    "model_id": "litert-community/LFM2.5-1.2B-Instruct",
+    "model_commit": "7a6204d4189f9ee83f20ed380007194866c3b94f",
+    "variant": "int4_gpu",
+    "profile": "gpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "litert_lm 0.20.1",
+    "result": "PASS",
+    "date": "2026-12-17"
+  },
+  {
+    "model_id": "litert-community/LFM2.5-1.2B-Instruct",
+    "model_commit": "7a6204d4189f9ee83f20ed380007194866c3b94f",
+    "variant": "int4",
+    "profile": "cpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "litert_lm 0.20.1",
+    "result": "PASS",
+    "date": "2026-12-17"
+  },
+  {
+    "model_id": "litert-community/LFM2.5-1.2B-Instruct",
+    "model_commit": "7a6204d4189f9ee83f20ed380007194866c3b94f",
+    "variant": "int8",
+    "profile": "cpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "litert_lm 0.20.1",
+    "result": "PASS",
+    "date": "2026-12-17"
   }
 ]
