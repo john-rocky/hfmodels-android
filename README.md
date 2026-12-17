@@ -25,7 +25,7 @@ withContext(NonCancellable) { chat.closeAndJoin() }
 
 The SDK runs on LiteRT-LM, Google's on-device runtime. It downloads the model at a fixed commit, resumes a broken download and checks each file's sha256. Then it picks a backend the device can run. Cancelling the stream stops the model, and `closeAndJoin()` waits for the native side to finish.
 
-The current release is 0.3.0, and the API may still change before 1.0. I verified chat on a Pixel 8a while building 0.1.0 and 0.1.1, typed decisions on a Galaxy S26 while building 0.1.2 and 0.2.0, and voice on the same phone while building 0.2.0. With 0.3.0's runtime, LiteRT-LM 0.19.1, I ran chat and voice on a Pixel 11 Pro and a vision-language model on a Pixel 8a ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
+The current release is 0.3.1, and the API may still change before 1.0. I verified chat on a Pixel 8a while building 0.1.0 and 0.1.1, typed decisions on a Galaxy S26 while building 0.1.2 and 0.2.0, and voice on the same phone while building 0.2.0. With 0.3.1's runtime, LiteRT-LM 0.20.1, I ran chat and photo questions on a Pixel 8a and a Pixel 11 Pro, and the voice loop on a Galaxy S26 and a Pixel 11 Pro ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
 
 ## Add it
 
@@ -52,7 +52,7 @@ The first example downloads Gemma 4, which is 2.6 GB. [The walkthrough](docs/get
 
 ## Models
 
-The SDK can load a model if its repo has an `hfmodels.json` file or its own catalog lists it. These are good first picks, and all four ran on a Pixel 8a with LiteRT-LM 0.16.1 and on a Pixel 11 Pro with LiteRT-LM 0.19.1:
+The SDK can load a model if its repo has an `hfmodels.json` file or its own catalog lists it. These are good first picks, and all four ran on a Pixel 8a with LiteRT-LM 0.16.1 and on a Pixel 11 Pro with LiteRT-LM 0.20.1:
 
 | Model id | Download | Input | Ran on |
 |---|---|---|---|

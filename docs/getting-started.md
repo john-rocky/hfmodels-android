@@ -4,7 +4,7 @@
 This walkthrough was checked with the published **0.1.1** SDK ("Verification" below); the
 Gradle line names the current release, **0.3.1**. Start on a physical **Pixel 8a
 (8 GB RAM), Android 16 / API 36, build CP1A.260505.005**, the configuration verified below
-for 0.1.1; with LiteRT-LM 0.19.1 the same steps ran on a Pixel 11 Pro.
+for 0.1.1; with LiteRT-LM 0.19.1 the same steps ran on a Pixel 11 Pro, and with 0.20.1 the model loaded and answered on both phones.
 The SDK's installation floor is Android 12 / API 31, `arm64-v8a`; other devices and OS
 versions are outside this walkthrough's device verification.
 
