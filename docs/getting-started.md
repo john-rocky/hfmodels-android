@@ -31,6 +31,34 @@ dependencies { implementation("io.github.john-rocky.hfmodels:hfmodels-litertlm:0
 
 That one line brings `hfmodels-core`, `litertlm-android` and `kotlinx-coroutines-android 1.11.0` (the version the runtime's bytecode needs). Toolchain this was built with: AGP 9.3.1, Gradle 9.7.0, compileSdk 36, JDK 17, Kotlin 2.3.21 on the root buildscript's classpath (`classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21")`). An app that applies `org.jetbrains.kotlin.plugin.compose` gives it the same version. An app needs Kotlin 2.3.0 or newer: `litertlm-android` carries Kotlin 2.4 metadata, and AGP 9.3.1's built-in Kotlin, 2.2.10, refuses it. Do not apply the standalone `org.jetbrains.kotlin.android` plugin. The SDK's manifest declares the GPU's `uses-native-library` entries and `INTERNET` (the first download only); its consumer R8 rules keep what the runtime's JNI looks up by name — with `minifyEnabled true` and nothing else, generation works.
 
+### Permissions that come with LiteRT-LM 0.20.1
+
+From 0.3.1 a chat-only app's merged manifest has five permissions that 0.3.0 did not add:
+`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
+and `ACCESS_NETWORK_STATE`. They come from LiteRT-LM's own dependencies (Google Play AI delivery and
+WorkManager), and apps with `hfmodels-litert` already had them. The SDK downloads from Hugging Face
+itself and uses only `ACCESS_NETWORK_STATE`, for `NetworkPolicy.Unmetered`. If nothing else in your
+app uses WorkManager or Play AI delivery, remove the rest in `AndroidManifest.xml`:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <application>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
+        </provider>
+    </application>
+</manifest>
+```
+
 Check the resolved versions in an existing app before running it:
 
 ```sh
