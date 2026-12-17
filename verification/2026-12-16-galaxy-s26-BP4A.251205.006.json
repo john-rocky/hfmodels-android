@@ -60,18 +60,6 @@
     "date": "2026-12-17"
   },
   {
-    "model_id": "litert-community/gemma-4-E4B-it-litert-lm",
-    "model_commit": "2eee7ac325f20eb8c9ac1d0e972f7c84663062da",
-    "variant": "default",
-    "profile": "gpu_vision_cpu",
-    "level": "MAINTAINER_TESTED",
-    "device": "SM-S942Q",
-    "os_build": "BP4A.251205.006.S942QOPS1AZH9",
-    "runtime": "litert_lm 0.20.1",
-    "result": "PASS",
-    "date": "2026-12-17"
-  },
-  {
     "model_id": "litert-community/granite-4.1-3b",
     "model_commit": "7f40400e33940b6432ecc1847dca2c77e7d3c8df",
     "variant": "int8",

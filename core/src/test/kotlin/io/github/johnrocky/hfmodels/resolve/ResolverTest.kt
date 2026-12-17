@@ -217,9 +217,12 @@ class ResolverTest {
         assertEquals(old, bindings.read("org/model")!!.commit)
         // A pinned revision is never moved.
         try { resolver.inspect(ModelRef("org/model", revision = old), FakeChat, LoadOptions()); fail() } catch (e: ModelException) { assertEquals(ErrorCode.RUNTIME_VERSION_MISMATCH, e.code) }
-        // The Hub cannot be read: the refusal is what the app sees, with the Hub's error attached.
+        // The Hub refuses access: the app sees that, with the runtime refusal attached.
         hub.repos["org/model"]!!.status = 403
-        assertEquals(1, refused(LoadOptions()).suppressed.size)
+        try { resolver.inspect(ModelRef("org/model"), FakeChat, LoadOptions()); fail() } catch (e: ModelException) {
+            assertEquals(ErrorCode.ACCESS_DENIED, e.code)
+            assertEquals(ErrorCode.RUNTIME_VERSION_MISMATCH, (e.suppressed.single() as ModelException).code)
+        }
     }
 
     @Test fun profileSelectionFollowsThePolicy() {

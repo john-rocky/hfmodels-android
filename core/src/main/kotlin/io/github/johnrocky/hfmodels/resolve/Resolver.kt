@@ -63,8 +63,11 @@ internal class Resolver(
             try {
                 return resolve(ref, task, options, null)
             } catch (e: ModelException) {
-                refused.addSuppressed(e)
-                throw refused
+                // The current commit refuses the runtime too: say so about the commit this phone has.
+                // Anything else (no network, no access) is what the app can act on now.
+                val told = if (e.code == ErrorCode.RUNTIME_VERSION_MISMATCH) refused else e
+                told.addSuppressed(if (told === refused) e else refused)
+                throw told
             }
         }
     }

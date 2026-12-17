@@ -105,7 +105,7 @@ val loop = VoiceLoop(asr, chat, tts, PhoneTools.all(app), VoiceLoopConfig(player
 loop.listen(MicSource().chunks()).collect { e -> show(e) }
 ```
 
-On a Galaxy S26 in airplane mode, with LiteRT-LM 0.16.1, the first sound came 2.6 s after the end of a recorded command in one run and 3.0 s in another. Of that, 0.8 s is the silence the loop waits for to know the command has ended. The recordings are synthetic, and I have not measured the loop with a person's voice.
+On a Galaxy S26 in airplane mode, with LiteRT-LM 0.16.1, the first sound came 2.6 s after the end of a recorded command, in one run. Of that, 0.8 s is the silence the loop waits for to know the command has ended. The recordings are synthetic, and I have not measured the loop with a person's voice.
 
 ## Samples
 
