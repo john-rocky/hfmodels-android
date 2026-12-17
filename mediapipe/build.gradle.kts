@@ -42,7 +42,7 @@ dependencies {
 mavenPublishing {
     publishToMavenCentral()
     signAllPublications()
-    coordinates("io.github.john-rocky.hfmodels", "hfmodels-mediapipe", project.findProperty("hfmodelsVersion") as String? ?: "0.3.0")
+    coordinates("io.github.john-rocky.hfmodels", "hfmodels-mediapipe", project.findProperty("hfmodelsVersion") as String? ?: "0.3.1")
     pom {
         name.set("hfmodels-mediapipe")
         description.set("Live and whole-recording speech recognition with MediaPipe Audio Transcriber")
