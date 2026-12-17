@@ -3,7 +3,7 @@
   "catalog_id": "hfmodels-bundled",
   "origin": {
     "repo": "john-rocky/hfmodels-android",
-    "commit": "94225add0fa1ee04756a43f0ecb3ffee3d57e585"
+    "commit": "61a478c5e4e00702d343a7dba062a4b988a02cb2"
   },
   "entries": [
     {
@@ -7954,6 +7954,76 @@
               "metadata_source": "litertlm_manifest",
               "context_tokens": 4096,
               "manifest_min_runtime_version": "0.16.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "model_id": "mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT",
+      "model_commit": "4095b5d6f816902d9bbbbbe81570f345cf694e00",
+      "path": "catalog/entries/mlboydaisuke__parakeet-tdt-0.6b-v3-8s-LiteRT.json",
+      "provenance": "mlboydaisuke rebuilt NVIDIA’s Parakeet TDT 0.6B v3 with an 8-second input window.",
+      "descriptor": {
+        "schema_version": 1,
+        "model_id": "mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT",
+        "tasks": [
+          "transcribe"
+        ],
+        "default_variant": "8s_i8_stateful",
+        "license": {
+          "id": "cc-by-4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "variants": [
+          {
+            "id": "8s_i8_stateful",
+            "runtime": "mediapipe",
+            "handler": {
+              "id": "mediapipe.transcribe",
+              "abi": 1
+            },
+            "runtime_range": {
+              "min_inclusive": "1.4.0",
+              "max_exclusive": "1.5.0"
+            },
+            "inputs": [
+              "audio"
+            ],
+            "files": [
+              {
+                "id": "main",
+                "role": "model",
+                "path": "parakeet_tdt_0.6b_v3_8s_i8_stateful.litertlm",
+                "bytes": 615493136,
+                "sha256": "be062b8cfac20d6e13adde1cfa42f35e1144bcd1d4a333a8288428d2aad119ca"
+              }
+            ],
+            "default_profile": "cpu",
+            "profiles": [
+              {
+                "id": "cpu",
+                "priority": 100,
+                "files": [
+                  "main"
+                ],
+                "enabled_inputs": [
+                  "audio"
+                ],
+                "components": {
+                  "inference": "cpu"
+                },
+                "requirements": {
+                  "min_android_api": 31,
+                  "abis": [
+                    "arm64-v8a"
+                  ]
+                },
+                "default_selectable": true
+              }
+            ],
+            "handler_config": {
+              "input_milliseconds": 8000
             }
           }
         ]
