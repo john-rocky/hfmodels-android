@@ -5,6 +5,7 @@ import android.animation.ValueAnimator
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -75,7 +76,8 @@ class DemoActivity : ComponentActivity() {
             setPadding(dp(24), dp(44), dp(24), dp(36))
             layoutTransition = LayoutTransition().apply { enableTransitionType(LayoutTransition.CHANGING) }
         }
-        root.addView(text(11f, DIM).apply { letterSpacing = 0.16f; text = "ON-DEVICE  ·  GALAXY S26  ·  GPU  ·  LiteRT" })
+        val place = text(11f, DIM).apply { letterSpacing = 0.16f; text = "ON-DEVICE  ·  ${Build.MODEL}  ·  LiteRT" }
+        root.addView(place)
         title = text(26f, FG, bold = true).apply { text = "Loading the model…"; setPadding(0, dp(26), 0, dp(20)) }
         root.addView(title)
         stage = LinearLayout(this).apply {
@@ -102,6 +104,7 @@ class DemoActivity : ComponentActivity() {
                 val m = decisions.load(variant, backend) { }
                 model = m
                 title.text = "ready  ·  tap to start"
+                place.text = "ON-DEVICE  ·  ${Build.MODEL}  ·  ${m.info.profileId.uppercase()}  ·  LiteRT"
                 stageLine("${m.info.variantId} on ${m.info.profileId}, window ${m.limits.windowTokens} tokens", DIM, 15f)
                 if (intent.getBooleanExtra("autostart", false)) { started = true; runScript() }
             } catch (e: ModelException) { title.text = "${e.code}: ${e.reason}" }
