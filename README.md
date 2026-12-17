@@ -25,7 +25,7 @@ withContext(NonCancellable) { chat.closeAndJoin() }
 
 The SDK runs on LiteRT-LM, Google's on-device runtime. It downloads the model at a fixed commit, resumes a broken download and checks each file's sha256. Then it picks a backend the device can run. Cancelling the stream stops the model, and `closeAndJoin()` waits for the native side to finish.
 
-The current release is 0.3.1, and the API may still change before 1.0. With its runtime, LiteRT-LM 0.20.1, I ran chat and photo questions on a Pixel 8a and a Pixel 11 Pro. I ran the voice loop on a Galaxy S26 and a Pixel 11 Pro with recorded commands and stand-ins for the phone's clock and calendar; the Pixel 11 Pro got 7 and 8 of the 10 commands right in two runs. The text classification samples ran on the Pixel 8a's GPU and the Pixel 11 Pro's CPU ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
+The current release is 0.3.1, and the API may still change before 1.0. With its runtime, LiteRT-LM 0.20.1, I ran chat models, and models that answer questions about a photo, on a Pixel 8a and a Pixel 11 Pro. I ran the voice loop with ten recorded commands and stand-ins for the phone's clock and calendar: a Galaxy S26 got all ten right, a Pixel 11 Pro seven and eight in two runs. The text classification samples ran on the Pixel 8a's GPU and the Pixel 11 Pro's CPU ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
 
 ## Add it
 
@@ -91,7 +91,7 @@ One question took a median of 54 ms on a Galaxy S26's GPU with that model.
 
 ## Voice
 
-`VoiceLoop` is an offline voice assistant. It transcribes a spoken request, lets the chat model call the phone's clock and calendar, and speaks the answer. Add `io.github.john-rocky.hfmodels:hfmodels-voice:0.3.1`, set `android.uniquePackageNames=false` in `gradle.properties`, and declare the permissions listed on [the voice page](docs/voice.md):
+`VoiceLoop` is an offline voice assistant. It transcribes a spoken request, lets the chat model call the phone's clock and calendar, and speaks the answer. Add `io.github.john-rocky.hfmodels:hfmodels-voice:0.3.1` and declare the permissions listed on [the voice page](docs/voice.md):
 
 ```kotlin
 val asr = HfModels(app).fromPretrained(

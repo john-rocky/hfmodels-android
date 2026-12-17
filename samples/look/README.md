@@ -47,7 +47,7 @@ The answer is drawn at most once per frame: the pieces that arrive between two f
 
 ## One conversation per loaded model
 
-The model loads when the app starts, and a conversation is opened on it right after: READY. The first question about a photo is that conversation's first turn, the photo and the question together; every further question about the same photo is a text-only turn of the same conversation. On this model family LiteRT-LM carries a conversation's state into the next conversation on the same loaded model ([google-ai-edge/LiteRT-LM#3165](https://github.com/google-ai-edge/LiteRT-LM/issues/3165)), so the app never opens a second conversation on a loaded model: after a new photo or a Stop it closes the model, loads it again and opens a new conversation straight away, and the state line says so. `Looker.kt` keeps this rule for the screen and the device check alike.
+The model loads when the app starts, and a conversation is opened on it right after: READY. The first question about a photo is that conversation's first turn, the photo and the question together; every further question about the same photo is a text-only turn of the same conversation. On this model family LiteRT-LM 0.16.1 to 0.17.1 carries a conversation's state into the next conversation on the same loaded model ([google-ai-edge/LiteRT-LM#3165](https://github.com/google-ai-edge/LiteRT-LM/issues/3165)), so the app never opens a second conversation on a loaded model: after a new photo or a Stop it closes the model, loads it again and opens a new conversation straight away, and the state line says so. `Looker.kt` keeps this rule for the screen and the device check alike.
 
 ## What one question sends
 

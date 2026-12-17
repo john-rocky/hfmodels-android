@@ -35,8 +35,8 @@ That one line brings `hfmodels-core`, `litertlm-android` and `kotlinx-coroutines
 
 From 0.3.1 a chat-only app's merged manifest has five permissions that 0.3.0 did not add:
 `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
-and `ACCESS_NETWORK_STATE`. They come from LiteRT-LM's own dependencies (Google Play AI delivery and
-WorkManager), and apps with `hfmodels-litert` already had them. The SDK downloads from Hugging Face
+and `ACCESS_NETWORK_STATE`. They come from libraries that LiteRT-LM 0.20.1 brings in (LiteRT, Google Play AI
+delivery and WorkManager), and apps with `hfmodels-litert` already had them. The SDK downloads from Hugging Face
 itself and uses only `ACCESS_NETWORK_STATE`, for `NetworkPolicy.Unmetered`. If nothing else in your app uses WorkManager or Play AI delivery, you can remove the rest in `AndroidManifest.xml`. Leave out the line of any permission that your own code or another library needs, for example `FOREGROUND_SERVICE` for a service of your own. The `<provider>` block stops WorkManager from starting with the app.
 
 ```xml
@@ -66,7 +66,7 @@ Check the resolved versions in an existing app before running it:
 
 This walkthrough was checked with `hfmodels-core` **0.1.1**, `hfmodels-litertlm` **0.1.1**,
 `litertlm-android` **0.16.1** and `kotlinx-coroutines-android` / `core-jvm` **1.11.0**.
-Version 0.3.1 brings `litertlm-android` **0.20.1**, the same coroutines version, and Kotlin stdlib / reflect **2.4.0**.
+Version 0.3.1 brings `litertlm-android` **0.20.1** with LiteRT **2.4.1**, the same coroutines version, and Kotlin stdlib / reflect **2.4.0**.
 If the report selects other versions than your release brings, reconcile the app's existing pins first.
 These versions come from the [published SDK POM](https://repo1.maven.org/maven2/io/github/john-rocky/hfmodels/hfmodels-litertlm/0.1.1/hfmodels-litertlm-0.1.1.pom)
 and AAR, checked on 2026-09-09. The sample's Maven dependency graph also resolves

@@ -47,7 +47,7 @@ Speech longer than 15 s is cut at 15 s (the speech model's window), and each par
 
 ## Build and install
 
-Build this sample with LiteRT-LM 0.19.1; the repo's default is 0.20.1. The device check passes on both, but on 2026-12-17 Qwen3-ASR heard one of the five Spanish sentences wrong on 0.20.1, on a Galaxy S26 and a Pixel 11 Pro: "aquí no aceptamos tarjetas de crédito" (we don't take credit cards) came out as "aquí aceptamos tarjetas de crédito" (we take credit cards). With 0.19.1 the same Pixel 11 Pro heard it right in both runs.
+Build this sample with LiteRT-LM 0.19.1; the repo's default is 0.20.1. The device check passes on both, but on 2026-12-17, on a Galaxy S26 and a Pixel 11 Pro, Qwen3-ASR on 0.20.1 dropped the "no" from one of the five Spanish sentences: "aquí no aceptamos tarjetas de crédito" (we don't take credit cards) came out as "aquí aceptamos tarjetas de crédito" (we take credit cards). With 0.19.1 the same Pixel 11 Pro kept the "no" both times it heard the sentence.
 
 ```sh
 ./gradlew :samples:translate:assembleDebug -PlitertlmVersion=0.19.1
