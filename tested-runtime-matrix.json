@@ -385,7 +385,7 @@
         "loops": "PASS",
         "translate": "device check PASS, but one Spanish sentence of five lost its 'no' (Qwen3-ASR; right on 0.19.1 on the Pixel 11 Pro): samples/translate/README.md",
         "release_start": "samples/chat built for release (R8) starts",
-        "voice_loop": "VoiceLoopDeviceTest completed twice, 7 and 8 of 10 spoken commands right (the transcriber misheard three to four of them), Gemma 4 E2B and the transcriber on GPU, recorded WAVs in, no loudspeaker, stand-ins for the phone's tools"
+        "voice_loop": "VoiceLoopDeviceTest completed twice, 7 and 8 of 10 spoken commands right (the transcriber misheard five of them), Gemma 4 E2B and the transcriber on GPU, recorded WAVs in, no loudspeaker, stand-ins for the phone's tools"
       }
     },
     {
