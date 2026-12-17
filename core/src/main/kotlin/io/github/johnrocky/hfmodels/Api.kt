@@ -182,7 +182,7 @@ interface Task<M : PreparedModel> {
 interface Handler<M : PreparedModel> {
     val id: String
     val abi: Int
-    /** `litert_lm` / `litert`, as in `variants[].runtime`. */
+    /** `litert_lm` / `litert` / `mediapipe`, as in `variants[].runtime`. */
     val runtime: String
     /** The exact runtime version this handler was compiled against, compared with `runtime_range`. */
     val runtimeVersion: String

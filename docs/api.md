@@ -266,6 +266,45 @@ data class DecisionTiming(stateMs: Double, questionMs: List<Double>, totalMs: Do
 - **Descriptor**: task `decide`, runtime `litert`, handler `litert.typed_decisions` ABI 1, profile components keyed `inference` (`gpu` with `fallback_profiles: ["cpu"]`, then `cpu`; `npu` for the Qualcomm HTP); `handler_config`: `family` (`laya` default, `julia`, `gliner2_decide`, `gliclass` or `deberta_decision`), `window`, `head_tokens` (laya and julia; the other three have no head budget), `hidden`, `files` (`main`, `tokenizer`, and per family `act_head` / `config` / `tokenizer_config` for laya, `table` for a host-lookup graph, which the three new families require), `special_tokens` (`{cls, sep, mask, pad, unk}` by text, instead of `tokenizer_config`; `gliclass` checks the ones it declares against its tokenizer), `label_slots` (labels per forward: `gliner2_decide` 32, `gliclass` 25), `option_slots`, `state_tokens` and `temperature` (`deberta_decision`: 128 options per forward, the state cut at 256 tokens, softmax at 1.05), `table_dtype` (`float16` default, or `float32`), `gpu_precision` (`fp32` default; `fp16_with_fp32_accum`, `fp16` or `default` select LiteRT's other GPU precisions, anything else is `MANIFEST_INVALID`), `pack_questions` (`gliner2_decide`, default false: the questions of one `decide` go into one gliner2 request as its tasks, each named by its question id, in question order; a new forward starts where the labels exceed the slots, the sequence the window, or gliner2 would decode a task with another task's settings; on 30 sentences with four questions each, packing changed 20 of the 120 answers, on a Mac and on the phone alike), `cpu_threads`, `languages`. With `files.table` the graph takes `inputs_embeds`: the SDK memory-maps the `[vocab, hidden]` table and looks the row of every token up on the host (the form the LiteRT model zoo publishes; a float16 table rounds a float32 checkpoint's embeddings, Julia-1's card measures the effect at most 0.0077 on a probability). `litert-community/laya-LiteRT` carries such a descriptor in its repo (six variants: multilingual / English, windows 256 / 512, fp32 / float16 weights); `litert-community/Julia-1-LiteRT` (variants `s512_fp32`, the default, and `s1024_fp32`; float16 table; GPU FP32 or CPU, no NPU: the publisher measured that fp16 arithmetic changes its answers) carries the same descriptor in its repo (`hfmodels.json`, from commit 8f36857c) and in the bundled catalog (`catalog/entries/litert-community__Julia-1-LiteRT.json`, pinned at b92a0d21). The three new families carry the same descriptor in their repos (`hfmodels.json`, from f6f6e9c9, b6ec1f75 and 6ebf0946 respectively) and in the bundled catalog, pinned at a commit whose own `hfmodels.json` is the same or absent (at one commit the SDK reads the repo's file before the catalog): `litert-community/GLiNER2.5-Decide-LiteRT` at 600fe62b itself (`s128_wfp16`, the default, `s256_wfp16` and `s512_wfp16`; `s128_npu_wfp16` and `s256_npu_wfp16`: profiles `npu`, `gpu` at `fp16_with_fp32_accum` (the default) and `cpu`; `s512_fp16hw_wfp16`: profiles `gpu` at `fp16_with_fp32_accum` (the default) and `cpu`; the graphs of `s256_npu_wfp16` and `s512_fp16hw_wfp16` came with 600fe62b, the commit whose `hfmodels.json` adds them to the four of f6f6e9c9; the graph of `s128_npu_wfp16` came with 310090c3, whose `hfmodels.json` lists only the first three), `litert-community/GLiClass-Edge-v3.0-LiteRT` at 88c90950, the commit before (`s128_fp32`, the default, `s256_fp32`) and `litert-community/Open-Decision-DeBERTa-v3-Large-LiteRT` at 26a2b642 itself (`s256_wfp16`, the default, `s512_wfp16`, and `s256_npu_wfp16`: profiles `npu`, `gpu` at `fp16_with_fp32_accum` (the default) and `cpu`; its graph and the `hfmodels.json` that lists it came in the same commit); every variant except the four for float16 hardware has a `gpu` profile (FP32, falling back to `cpu`) and a `cpu` one, no NPU; `catalog/proposals/` holds the `hfmodels.json` each repo would carry. `catalog/dev/` keeps the development descriptors the device gate uses to side-load published or local files.
 - **Language-model bundles** (`.litertlm`) as a decision backend: not in this release. The Kotlin API of LiteRT-LM 0.16.1 / 0.17.1 exposes no scoring or checkpoint call (its C API and C++ do); the record and the reproduction are in the repository's development notes. `Tasks.Chat` stays the way to use those bundles.
 
+## Live transcription (module `hfmodels-mediapipe`)
+
+The optional module brings core and MediaPipe Tasks Audio (pin `mediapipeVersion` in
+`gradle.properties`). The bundled catalog selects the stateful INT8 Parakeet bundle,
+with CPU by default and GPU available through `BackendPolicy.Require(BackendKind.GPU)`.
+The task id is `transcribe`, handler `mediapipe.transcribe` ABI 1, runtime `mediapipe`.
+The SDK handles file download and SHA-256 checks. The caller supplies audio and handles
+microphone permission if needed.
+
+```kotlin
+import io.github.johnrocky.hfmodels.HfModels
+import io.github.johnrocky.hfmodels.ModelRef
+import io.github.johnrocky.hfmodels.mediapipe.LiveTranscribe
+import io.github.johnrocky.hfmodels.speech.LiveTranscript
+import io.github.johnrocky.hfmodels.speech.LiveTranscriber
+import kotlinx.coroutines.flow.Flow
+
+// In a suspending function with models: HfModels, pcm: FloatArray and audio: Flow<FloatArray>
+val asr: LiveTranscriber = models.fromPretrained(
+    ModelRef("litert-community/parakeet-tdt-0.6b-v3"), LiveTranscribe
+)
+try {
+    val recording: String = asr.transcribe(pcm)
+    asr.transcribe(audio).collect { update: LiveTranscript ->
+        show(update.settled, update.interim, update.isLast)
+    }
+} finally {
+    asr.closeAndJoin()
+}
+```
+
+Both overloads take mono 16 kHz floats in [-1, 1]. Send consecutive chunks without
+overlap or padding. Replace the display on each update, joining `settled` and `interim`
+directly. Complete the input normally to flush and get one last update with an empty
+`interim`. Empty audio yields an empty string or a single empty final update.
+Cancelling collection discards the interrupted engine. The next call creates a fresh
+one. Concurrent calls fail with `MODEL_BUSY`. `close()` requests cancellation and
+`closeAndJoin()` waits for native work and release. Both may be repeated.
+
 ## Voice (0.2.0, modules `hfmodels-litert` + `hfmodels-voice`)
 
 The phone hears a request, acts on it with its own tools and answers aloud, offline. Three models, each loaded by its own `HfModels` (one client holds one native model; the clients share the store): a transcriber (`Transcribe`, speech to text), the chat model with tools (`Tasks.Chat`) and a speaker (`Speak`, text to speech). `Transcribe` and `Speak` are in `hfmodels-litert` (their interfaces, `Transcriber` and `Speaker`, in core's `speech` package); the loop and the tools are in `hfmodels-voice`, which depends on `hfmodels-litert` and `hfmodels-litertlm` as `api`, so its one line brings all four modules. 0.1.2 and earlier have none of it. The speech models are `litert-community/Zipformer-medium-CR-CTC-LiteRT` and `litert-community/kitten-tts-nano-0.8` (both English), loaded by id: each repo carries `hfmodels.json` (Zipformer from commit fa063a88, Kitten from 2c5b198f, which also added the four G2P files under `g2p/`, copies of `litert-community/Matcha-TTS` files and the model's symbol table), and the bundled catalog pins those commits ("Descriptor" below). A load by id resolves the branch over the network the first time and binds the id to that commit; later loads use the binding, offline too. On a Galaxy S26 on 2026-10-05 both ids loaded that way (over LTE, then in airplane mode through the binding), the transcribe and speak gates passed pinned at these commits with the repos' own `hfmodels.json`, and `samples/voice` in airplane mode loaded both from the bundled catalog's entries and answered a typed request for the time aloud. The phone downloaded none of their files (the stores held them already); the download from the Hub ran through the same resolver and store on a Mac's JVM, every sha256 matching (`docs/voice.md`). `VoiceDeviceCheck` and the alarm, timer and calendar tools have not run at these commits. The measured numbers in `docs/voice.md` come from 2026-10-03 runs that passed a development descriptor with the same variants and files at the commit before (7732ad6c, d4662d89) and imported every speech file from a local copy (sha256-checked against the descriptor). The chat model is any `ChatModel` (`VoiceLoopConfig.toolFormat` says how its calls travel); the measured one is `litert-community/gemma-4-E2B-it-litert-lm` from the bundled catalog.

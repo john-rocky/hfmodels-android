@@ -41,7 +41,7 @@ class BundledCatalogTest {
             assertTrue(v.files.all { it.bytes > 0 && it.sha256.length == 64 })
             // Each entry is checked against the version its runtime is pinned to (gradle.properties).
             // One is refused there: the Qwen3-4B-Instruct-2507 file needs an earlier runtime (its entry's provenance says why).
-            val pinned = mapOf("litert_lm" to "0.20.1", "litert" to "2.2.0").getValue(v.runtime)
+            val pinned = mapOf("litert_lm" to "0.20.1", "litert" to "2.2.0", "mediapipe" to "1.4.0").getValue(v.runtime)
             val refused = setOf("litert-community/Qwen3-4B-Instruct-2507")
             assertEquals(e.modelId !in refused, v.runtimeRange.contains(pinned))
             // A transcriber reads audio; every other task reads text.
