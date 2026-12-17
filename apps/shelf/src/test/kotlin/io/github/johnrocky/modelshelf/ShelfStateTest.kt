@@ -247,9 +247,9 @@ class ShelfStateTest {
     }
 
     @Test fun exampleProducesConsecutiveBlocksAndShortTail() = runTest {
-        val original = FloatArray(3201) { it / 4000f }
+        val original = FloatArray(1601) { it / 4000f }
         val blocks = SpeechClip(original).chunks().toList()
-        assertEquals(listOf(1600, 1600, 1), blocks.map { it.size })
+        assertEquals(listOf(800, 800, 1), blocks.map { it.size })
         assertArrayEquals(original, blocks.reduce { a, b -> a + b }, 0f)
     }
 

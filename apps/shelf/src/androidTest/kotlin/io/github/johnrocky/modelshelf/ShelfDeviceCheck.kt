@@ -442,7 +442,7 @@ class ShelfDeviceCheck {
         fun waitFor(condition: (SpeakState) -> Boolean) {
             ui.waitUntil(180_000L) {
                 val state = speaking.state.value
-                check(state.problem == null) { "Read aloud error: ${state.problem}" }
+                check(state.problem == null) { "Read to me error: ${state.problem}" }
                 condition(state)
             }
         }

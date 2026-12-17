@@ -20,7 +20,7 @@ internal fun interface AudioSource {
 }
 
 private const val RATE = 16_000
-private const val BLOCK = RATE / 10
+private const val BLOCK = RATE / 20 // 50 ms
 
 internal object Microphone : AudioSource {
     @SuppressLint("MissingPermission") // MainActivity starts this source only after permission.

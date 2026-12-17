@@ -50,8 +50,8 @@ internal fun ListenScreen(view: ShelfView, actions: Actions) {
             if (view.denied) {
                 val context = LocalContext.current
                 Column {
-                    Text("Microphone access is off. Allow it in Settings to transcribe your voice.")
-                    FlushTextButton("Open settings", {
+                    Text("Listen needs the microphone. Turn it on for Model Shelf in the phone's app settings.")
+                    FlushTextButton("App settings", {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.fromParts("package", context.packageName, null)))
                     }, Modifier.testTag("mic_settings"))
@@ -101,7 +101,7 @@ internal fun ListenControls(view: ShelfView, actions: Actions) {
             Quiet(when {
                 state.phase == ListenPhase.Finishing -> "Finishing…"
                 state.example -> "Transcribing the example…"
-                else -> "Listening…"
+                else -> "Mic on"
             }, Modifier.testTag("listening"))
             Canvas(Modifier.fillMaxWidth().height(3.dp)) {
                 drawLine(colors.outlineVariant, Offset(0f, center.y), Offset(size.width, center.y), size.height)
