@@ -61,6 +61,7 @@ data class ShelfView(
     val listen: ListenState = ListenState(),
     val denied: Boolean = false,
     val hasExample: Boolean = false,
+    val speak: SpeakState = SpeakState(),
 )
 
 data class Actions(
@@ -85,6 +86,9 @@ data class Actions(
     val stopListening: () -> Unit = {},
     val clearTranscript: () -> Unit = {},
     val trySpeech: () -> Unit = {},
+    val editText: (String) -> Unit = {},
+    val chooseVoice: (String) -> Unit = {},
+    val speak: () -> Unit = {},
 )
 
 @Composable
@@ -96,6 +100,8 @@ fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit, start: (
     val talkStore by controller.storage(Task.Talk).collectAsState()
     val lookStore by controller.storage(Task.Look).collectAsState()
     val listenStore by controller.storage(Task.Listen).collectAsState()
+    val speakStore by controller.storage(Task.Speak).collectAsState()
+    val speak by controller.speaking.state.collectAsState()
     val listen by controller.listening.state.collectAsState()
     val example by produceState<SpeechClip?>(null, page) {
         value = if (page != Page.Listen) null else withContext(Dispatchers.IO) {
@@ -108,7 +114,7 @@ fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit, start: (
         Actions(
             controller::open, controller::back,
             visit = { entry ->
-                controller.open(Page.valueOf(entry.task.title))
+                controller.open(Page.valueOf(entry.task.name))
                 entry.photo?.let { app.example(it, entry.question) }
                     ?: controller.openTalkExample(entry.question)
             },
@@ -117,17 +123,20 @@ fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit, start: (
             draft = controller::draft, think = controller::think, newChat = controller::newChat,
             send = controller::send, stop = controller::stop,
             startListening = start, stopListening = controller.listening::stop, clearTranscript = controller.listening::clear,
+            editText = controller.speaking::edit, chooseVoice = controller.speaking::chooseVoice,
+            speak = controller.speaking::start,
             trySpeech = { example?.let { controller.listening.start(it, example = true) } },
             example = { app.example(it) }, pick = pick, take = take, chooseExamples = controller::clearPhoto,
         )
     }
     ShelfTheme {
-        ShelfContent(ShelfView(page, app.offers, app.wall, mapOf(Task.Talk to talkStore, Task.Look to lookStore, Task.Listen to listenStore),
+        ShelfContent(ShelfView(page, app.offers, app.wall, mapOf(
+            Task.Talk to talkStore, Task.Look to lookStore, Task.Listen to listenStore, Task.Speak to speakStore),
             storageBytes, when (page) {
                 Page.Look -> look
                 Page.Talk -> talk
                 else -> Conversation()
-            }, sheet, listen, denied, example != null), actions)
+            }, sheet, listen, denied, example != null, speak), actions)
     }
 }
 
@@ -199,6 +208,7 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     when (view.page) {
+                        Page.Speak -> SpeakScreen(view, actions)
                         Page.Listen -> ListenScreen(view, actions)
                         Page.Wall -> WallScreen(view.wall, actions.visit)
                         Page.Shelf -> ShelfScreen(view.offers, view.storage, view.storageBytes, actions)
@@ -208,8 +218,11 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
                 }
                 if (task != null) {
                     Hairline()
-                    if (task == Task.Listen) ListenControls(view, actions)
-                    else Composer(task, view.conversation, view.storage.getValue(task), actions)
+                    when (task) {
+                        Task.Listen -> ListenControls(view, actions)
+                        Task.Speak -> SpeakControls(view, actions)
+                        else -> Composer(task, view.conversation, view.storage.getValue(task), actions)
+                    }
                 }
             }
         }

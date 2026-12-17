@@ -6,6 +6,7 @@ import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import java.io.File
 import io.github.johnrocky.hfmodels.PreparedModel
+import io.github.johnrocky.hfmodels.mediapipe.StreamingSpeaker
 import io.github.johnrocky.hfmodels.speech.LiveTranscriber
 import kotlinx.coroutines.Dispatchers
 import io.github.johnrocky.hfmodels.litertlm.ChatModel
@@ -33,6 +34,10 @@ class ModelHolder(private val prepare: suspend (Task) -> PreparedModel) {
 
     internal suspend fun withTranscriber(run: suspend (LiveTranscriber) -> Unit) = lock.withLock {
         run(load(Task.Listen).model as LiveTranscriber)
+    }
+
+    internal suspend fun withSpeaker(run: suspend (StreamingSpeaker) -> Unit) = lock.withLock {
+        run(load(Task.Speak).model as StreamingSpeaker)
     }
 
     suspend fun <T> withSession(

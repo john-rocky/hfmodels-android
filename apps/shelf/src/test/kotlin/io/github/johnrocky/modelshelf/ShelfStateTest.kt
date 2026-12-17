@@ -16,6 +16,9 @@ import io.github.johnrocky.hfmodels.litertlm.GenerationOptions
 import io.github.johnrocky.hfmodels.litertlm.SessionState
 import io.github.johnrocky.hfmodels.litertlm.ThinkingInfo
 import io.github.johnrocky.hfmodels.litertlm.text
+import io.github.johnrocky.hfmodels.mediapipe.SpeechChunk
+import io.github.johnrocky.hfmodels.mediapipe.StreamingSpeaker
+import io.github.johnrocky.hfmodels.mediapipe.WordTimestamp
 import java.io.File
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -248,6 +251,87 @@ class ShelfStateTest {
         val blocks = SpeechClip(original).chunks().toList()
         assertEquals(listOf(1600, 1600, 1), blocks.map { it.size })
         assertArrayEquals(original, blocks.reduce { a, b -> a + b }, 0f)
+    }
+
+    @Test fun onlyTheFirstAudioChunkDecidesWhenPlaybackStarts() = runTest {
+        val first = SpeechChunk(FloatArray(8000), 16000, listOf(WordTimestamp("One", .1f, .3f)))
+        val second = SpeechChunk(FloatArray(16000), 16000, emptyList())
+        suspend fun events(firstMs: Long): List<String> {
+            val log = mutableListOf<String>()
+            flow {
+                emit(first.copy(samples = floatArrayOf()))
+                kotlinx.coroutines.delay(firstMs)
+                emit(first)
+                log += "next"
+                kotlinx.coroutines.delay(2000)
+                emit(second)
+                log += "done"
+            }.forPlayback({ testScheduler.currentTime * 1_000_000L }) {
+                log += "prepared $it"
+            }.collect { log += if (it === first) "one" else "two" }
+            return log
+        }
+        assertEquals(listOf("one", "next", "two", "done"), events(499))
+        val buffered = listOf("prepared 1", "next", "prepared 1", "done", "one", "two")
+        assertEquals(buffered, events(500))
+        assertEquals(buffered, events(1500))
+    }
+
+    @Test fun wordHighlightFollowsPlaybackAcrossPausesAndChunks() {
+        val words = PlaybackWords()
+        assertEquals(-1, words.at(0f))
+        words.add(listOf(WordTimestamp("One", .1f, .5f), WordTimestamp("two", .5f, .8f)))
+        assertEquals(-1, words.at(.05f))
+        assertEquals(0, words.at(.1f))
+        assertEquals(1, words.at(.5f))
+        assertEquals(-1, words.at(.8f))
+        words.add(listOf(WordTimestamp("three", 1.1f, 1.5f)))
+        assertEquals(-1, words.at(1f))
+        assertEquals(2, words.at(1.2f))
+        assertEquals(-1, words.at(1.5f))
+    }
+
+    @Test fun stopCancelsSynthesisAndOutputAndKeepsTheEditedText() = runTest {
+        var cancelled = false
+        var stopped = false
+        var closed = false
+        val model = object : StreamingSpeaker {
+            override val info = FakeModel().info
+            override val voices = speakVoices
+            override fun synthesize(text: String, voice: String) = flow {
+                assertEquals("am_adam", voice)
+                assertEquals("One   two.", text)
+                try {
+                    emit(SpeechChunk(FloatArray(16000), 16000, listOf(
+                        WordTimestamp("One", 0f, .3f), WordTimestamp("two.", .4f, .6f))))
+                    awaitCancellation()
+                } finally {
+                    cancelled = true
+                }
+            }
+            override fun close() { closed = true }
+            override suspend fun closeAndJoin() = close()
+        }
+        val holder = ModelHolder { assertEquals(Task.Speak, it); model }
+        val speaking = Speaking(holder, this)
+        speaking.output = SpeechOutput { chunks, highlight ->
+            try {
+                for (chunk in chunks) highlight(chunk.wordTimestamps.lastIndex)
+            } finally {
+                stopped = true
+            }
+        }
+        speaking.edit("One   two.")
+        speaking.chooseVoice("am_adam")
+        speaking.start()
+        runCurrent()
+        assertEquals(6..9, speaking.state.value.highlight)
+        speaking.stop()
+        runCurrent()
+        assertTrue(cancelled && stopped)
+        assertEquals(SpeakState(text = "One   two.", voice = "am_adam"), speaking.state.value)
+        holder.trim()
+        assertTrue(closed)
     }
 
     private class FakeModel : ChatModel {

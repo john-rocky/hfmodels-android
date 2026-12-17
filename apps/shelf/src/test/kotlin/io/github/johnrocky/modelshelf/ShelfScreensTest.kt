@@ -138,7 +138,7 @@ class ShelfScreensTest {
 
     @Test fun packagedSnippetsMatchTheCompiledSources() {
         for (task in Task.entries) {
-            val name = "${task.title}Snippet.kt"
+            val name = "${task.name}Snippet.kt"
             val source = File("src/main/kotlin/io/github/johnrocky/modelshelf/snippets/$name").readText()
             val snippet = assets.open("snippets/$name.txt").bufferedReader().use { it.readText().trimEnd() }
             val imports = source.lineSequence().filter { it.startsWith("import ") }.joinToString("\n")
@@ -346,6 +346,12 @@ class ShelfScreensTest {
         add("listen-denied" to listen.copy(denied = true))
         add("listen-heard-nothing" to listen.copy(listen = ListenState(ListenPhase.Finished)))
         add("listen-code-sheet" to listen.copy(sheet = Sheet(SheetKind.Code, Task.Listen)))
+
+        val speak = base.copy(page = Page.Speak, storage = downloaded)
+        add("speak-ready" to speak)
+        add("speak-preparing" to speak.copy(speak = SpeakState(SpeakPhase.Preparing, progress = .5f)))
+        add("speak-playing" to speak.copy(speak = SpeakState(SpeakPhase.Playing, highlight = 4..10)))
+        add("speak-code-sheet" to speak.copy(sheet = Sheet(SheetKind.Code, Task.Speak)))
 
         addTalk("first-run", Conversation(), storage = base.storage)
         addTalk("think-first-on", talkInput.copy(thinkFirst = true))

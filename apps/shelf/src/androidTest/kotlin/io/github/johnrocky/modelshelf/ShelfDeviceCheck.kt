@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.johnrocky.hfmodels.mediapipe.SpeechChunk
 import io.github.johnrocky.modelshelf.snippets.listen
+import kotlin.math.sqrt
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import io.github.johnrocky.modelshelf.snippets.look
@@ -53,6 +55,7 @@ class ShelfDeviceCheck {
         runBlocking { app.models.holder.trim() }
         checkSnippets(talkBackend, lookBackend)
         checkListen()
+        checkSpeak()
     }
 
     /** Stop a turn, ask again, many times: `-e stop_cycles 25`. Skipped without the argument. */
@@ -412,6 +415,86 @@ class ShelfDeviceCheck {
             }
             assertEquals(full, result)
             result
+        }
+    }
+
+    private fun checkSpeak() {
+        step("speak_open") {
+            click("back", scroll = false)
+            click("tab_shelf", scroll = false)
+            click("open_speak")
+            if (exists("speak_download")) {
+                click("speak_download", scroll = false)
+                click("confirm_download")
+            }
+            ui.waitUntil(30 * 60 * 1000L) {
+                check(!exists("error"))
+                exists("speak_start")
+            }
+            ui.onNodeWithText(speakExample).assertIsDisplayed()
+        }
+        step("speak_code", "copy_kotlin") { click("code", scroll = false); await("copy_kotlin") }
+        ui.onNodeWithText("Close").performClick()
+        ui.waitUntil(10_000) { !exists("copy_kotlin") }
+
+        val speaking = app.controller.speaking
+        val samples = CopyOnWriteArrayList<SpeechChunk>()
+        fun waitFor(condition: (SpeakState) -> Boolean) {
+            ui.waitUntil(180_000L) {
+                val state = speaking.state.value
+                check(state.problem == null) { "Read aloud error: ${state.problem}" }
+                condition(state)
+            }
+        }
+        // Collect what would reach the track without ever opening an audio output.
+        val original = speaking.output
+        scenario.onActivity {
+            speaking.output = SpeechOutput { chunks, _ ->
+                for (chunk in chunks) samples += chunk
+            }
+        }
+        try {
+            step("speak_load") {
+                click("speak_start", scroll = false)
+                waitFor { it.phase == SpeakPhase.Preparing }
+                assertEquals(listOf("load"), operations(Task.Speak))
+            }
+            step("speak_samples") {
+                waitFor { !it.busy }
+                check(samples.size > 1) { "Expected a streaming example" }
+                val frames = samples.sumOf { it.samples.size }
+                val rate = samples.first().sampleRateHz
+                check(rate > 0 && samples.all { it.sampleRateHz == rate })
+                val seconds = frames.toDouble() / rate
+                val finite = samples.all { chunk -> chunk.samples.all { it.isFinite() } }
+                val rms = sqrt(samples.sumOf { chunk -> chunk.samples.sumOf { it.toDouble() * it } } / frames)
+                val words = samples.sumOf { it.wordTimestamps.size }
+                val expected = speakExample.split(" ").size
+                Log.i(TAG, "RESULT step=speak_audio chunks=${samples.size} rate=$rate audio_s=$seconds " +
+                    "rms=$rms finite=$finite words=$words of=$expected")
+                check(finite && rms > 0.005 && seconds > 1)
+                check(words == 0 || words == expected)
+            }
+            step("speak_stop") {
+                samples.clear()
+                click("voice_am_adam")
+                click("speak_start", scroll = false)
+                // The example has two chunks. The first is either buffered or already at the output.
+                waitFor { it.busy && (it.progress != null || samples.isNotEmpty()) }
+                click("speak_stop", scroll = false)
+                waitFor { !it.busy }
+                check(speaking.state.value.highlight == null)
+            }
+            step("speak_close") {
+                runBlocking { withTimeout(180_000L) { app.models.holder.trim() } }
+                assertEquals(listOf("load", "close"), operations(Task.Speak))
+                check(samples.size <= 1)
+            }
+        } finally {
+            scenario.onActivity {
+                speaking.stop()
+                speaking.output = original
+            }
         }
     }
 

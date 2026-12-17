@@ -42,7 +42,7 @@ fun ShelfScreen(offers: Map<Task, Offer>, states: Map<Task, Storage>, used: Long
                         }
                     }
                 }
-                TextButton({ actions.navigate(Page.valueOf(task.title)) }, Modifier.testTag("open_${task.name.lowercase()}")) {
+                TextButton({ actions.navigate(Page.valueOf(task.name)) }, Modifier.testTag("open_${task.name.lowercase()}")) {
                     Text("Open ${task.title}")
                 }
             }

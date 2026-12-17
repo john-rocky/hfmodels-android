@@ -106,7 +106,8 @@ abstract class ShelfSnippets : DefaultTask() {
 
 val shelfSnippets = tasks.register<ShelfSnippets>("shelfSnippets") {
     val source = layout.projectDirectory.dir("src/main/kotlin/io/github/johnrocky/modelshelf/snippets")
-    sources.from(source.file("TalkSnippet.kt"), source.file("LookSnippet.kt"), source.file("ListenSnippet.kt"))
+    sources.from(source.file("TalkSnippet.kt"), source.file("LookSnippet.kt"),
+        source.file("ListenSnippet.kt"), source.file("SpeakSnippet.kt"))
     assets.set(layout.buildDirectory.dir("generated/shelf/snippetAssets"))
 }
 

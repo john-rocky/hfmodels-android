@@ -99,7 +99,7 @@ private fun SheetTitle(title: String) =
 @Composable
 private fun CodeSheet(offer: Offer, close: () -> Unit) {
     val context = LocalContext.current
-    val filename = "${offer.task.title}Snippet.kt"
+    val filename = "${offer.task.name}Snippet.kt"
     val kotlin = remember(context.assets, filename) {
         context.assets.open("snippets/$filename.txt").bufferedReader().use { it.readText() }
     }
@@ -112,12 +112,12 @@ private fun CodeSheet(offer: Offer, close: () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Link("Setup guide", "$repo/blob/main/docs/getting-started.md")
         Link("Source of this screen",
-            "$repo/blob/main/apps/shelf/src/main/kotlin/io/github/johnrocky/modelshelf/${offer.task.title}Screen.kt")
+            "$repo/blob/main/apps/shelf/src/main/kotlin/io/github/johnrocky/modelshelf/${offer.task.name}Screen.kt")
     }
     val sdk = HfModelsVersion.SDK_VERSION
     val version = sdk.removeSuffix("-SNAPSHOT")
     Column {
-        val module = if (offer.task == Task.Listen) "mediapipe" else "litertlm"
+        val module = if (offer.task == Task.Listen || offer.task == Task.Speak) "mediapipe" else "litertlm"
         val dependency = "io.github.john-rocky.hfmodels:hfmodels-$module:$version"
         CodeBlock("Gradle", "implementation(\"$dependency\")",
             "implementation(\n    \"$dependency\"\n)")
@@ -128,6 +128,7 @@ private fun CodeSheet(offer: Offer, close: () -> Unit) {
     CodeBlock("Model", model)
     Quiet("Pass this ModelRef as ref. Copy includes the Kotlin imports.")
     if (offer.task == Task.Listen) Quiet("Supply 16 kHz mono audio as floats from −1 to 1. End the flow to finish.")
+    if (offer.task == Task.Speak) Quiet("Each chunk has mono samples, the sample rate and any word times.")
     CodeBlock("Kotlin", kotlin, kotlin.substringAfter("\n\n", kotlin))
 }
 

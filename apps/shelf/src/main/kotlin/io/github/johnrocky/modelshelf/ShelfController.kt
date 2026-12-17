@@ -13,10 +13,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelAndJoin
 
-enum class Page { Wall, Shelf, Talk, Look, Listen;
+enum class Page { Wall, Shelf, Talk, Look, Listen, Speak;
     val task: Task? get() = when (this) {
         Talk -> Task.Talk
         Listen -> Task.Listen
+        Speak -> Task.Speak
         Look -> Task.Look
         else -> null
     }
@@ -37,6 +38,7 @@ data class Storage(
 }
 
 class ShelfController(private val models: ShelfModels, private val scope: CoroutineScope) {
+    internal val speaking = Speaking(models.holder, scope)
     internal val listening = Listening(models.holder, scope)
     private val navigation = MutableStateFlow(Page.Wall)
     val page = navigation.asStateFlow()
@@ -73,6 +75,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
 
     fun open(page: Page) {
         if (page != Page.Listen) listening.cancel()
+        if (page != Page.Speak) speaking.stop()
         visit++
         overlay.value = null
         page.task?.let { task ->
@@ -94,6 +97,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     fun dismiss() { overlay.value = null }
     fun show(kind: SheetKind, task: Task) {
         if (task == Task.Listen) listening.cancel()
+        if (task == Task.Speak) speaking.stop()
         overlay.value = Sheet(kind, task)
     }
 
@@ -176,7 +180,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     }
 
     fun send(task: Task) {
-        require(task != Task.Listen)
+        require(task == Task.Talk || task == Task.Look)
         val dialogue = dialogues.getValue(task)
         val before = dialogue.state.value
         val prompt = before.draft.trim()
@@ -201,7 +205,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
                         }
                         try {
                             when (task) {
-                                Task.Listen -> error("Listen uses an audio source")
+                                Task.Listen, Task.Speak -> error("Expected a chat task")
                                 Task.Talk -> streamTalk(session, prompt, before.thinkFirst, dialogue::chunk)
                                 Task.Look -> {
                                     val history = if (first) before.turns.filter { it.phase == TurnPhase.Answered && it.text.isNotBlank() }
@@ -226,7 +230,11 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     }
 
     fun stop(task: Task) {
-        if (task == Task.Listen) listening.cancel() else turns[task]?.cancel()
+        when (task) {
+            Task.Listen -> listening.cancel()
+            Task.Speak -> speaking.stop()
+            else -> turns[task]?.cancel()
+        }
     }
 
     fun trim() {

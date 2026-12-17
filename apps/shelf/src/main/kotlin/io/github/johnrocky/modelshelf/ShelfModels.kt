@@ -16,6 +16,7 @@ import io.github.johnrocky.hfmodels.Tasks
 import io.github.johnrocky.hfmodels.catalog.Catalog
 import io.github.johnrocky.hfmodels.PreparedModel
 import io.github.johnrocky.hfmodels.mediapipe.LiveTranscribe
+import io.github.johnrocky.hfmodels.mediapipe.StreamingSpeak
 import io.github.johnrocky.hfmodels.store.ArtifactRef
 import io.github.johnrocky.hfmodels.store.ModelStore
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +70,11 @@ class ShelfModels(
 
     private suspend fun planFor(task: Task, network: NetworkPolicy): ModelPlan<out PreparedModel> {
         // The pinned commit is in the bundled catalog, so this works offline.
-        val operation = if (task == Task.Listen) LiveTranscribe else Tasks.Chat
+        val operation = when (task) {
+            Task.Listen -> LiveTranscribe
+            Task.Speak -> StreamingSpeak
+            Task.Talk, Task.Look -> Tasks.Chat
+        }
         return models.inspect(offers.getValue(task).ref, operation, options(task, network))
     }
 
@@ -81,7 +86,7 @@ class ShelfModels(
             requiredInputs = when (task) {
                 Task.Look -> setOf(InputKind.TEXT, InputKind.IMAGE)
                 Task.Listen -> setOf(InputKind.AUDIO)
-                Task.Talk -> setOf(InputKind.TEXT)
+                Task.Talk, Task.Speak -> setOf(InputKind.TEXT)
             },
         )
 }

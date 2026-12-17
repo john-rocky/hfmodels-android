@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
         resumed = false
         pendingStart = false
         shelf.controller.listening.cancel()
+        shelf.controller.speaking.stop()
         super.onPause()
     }
 

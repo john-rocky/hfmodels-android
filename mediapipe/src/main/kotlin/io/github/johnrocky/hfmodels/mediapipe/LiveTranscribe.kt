@@ -28,16 +28,7 @@ internal object MediaPipeHandler : Handler<LiveTranscriber> {
             ?: throw ModelException(ErrorCode.MANIFEST_INVALID, "Missing inference component")
         if (backend == BackendKind.NPU) throw ModelException(ErrorCode.UNSUPPORTED_CONFIGURATION, "Select CPU or GPU")
         onProgress(LoadEvent.Initializing(plan.profile.id))
-        val info = PreparedModelInfo(
-            repoId = plan.ref.repoId, commit = plan.modelOrigin.commit, descriptorSha256 = plan.descriptorSha256,
-            descriptorOrigin = plan.descriptorOrigin, bindingSource = plan.bindingSource, variantId = plan.variant.id,
-            profileId = plan.profile.id, sdkVersion = host.sdkVersion, handlerId = id, handlerAbi = abi,
-            runtime = runtime, runtimeVersion = runtimeVersion, declaredInputs = plan.variant.inputs,
-            enabledInputs = plan.enabledInputs, requestedBackendPolicy = plan.options.backendPolicy,
-            components = mapOf("inference" to ComponentReport(backend, backend)), excludedProfiles = plan.excludedProfiles,
-            fallbackHistory = emptyList(), verification = plan.verification, notes = emptyList(),
-            files = local.files.mapValues { it.value.absolutePath },
-        )
+        val info = modelInfo(local, host, backend)
         return StreamingModel(info, host::onModelClosed) {
             if (!file.isFile) throw ModelException(ErrorCode.OFFLINE_CACHE_MISS, "Model file is missing")
             val base = BaseOptions.builder().setModelAssetPath(file.absolutePath)
@@ -55,4 +46,18 @@ private class MediaPipeEngine(private val task: AudioTranscriber) : Engine {
         task.transcribe(phrase, /* endOfStream = */ true).segments().joinToString(" ") { it.transcript().trim() }
 
     override fun close() = task.close()
+}
+
+internal fun Handler<*>.modelInfo(local: LocalModel<*>, host: PrepareHost, backend: BackendKind): PreparedModelInfo {
+    val plan = local.plan
+    return PreparedModelInfo(
+        repoId = plan.ref.repoId, commit = plan.modelOrigin.commit, descriptorSha256 = plan.descriptorSha256,
+        descriptorOrigin = plan.descriptorOrigin, bindingSource = plan.bindingSource, variantId = plan.variant.id,
+        profileId = plan.profile.id, sdkVersion = host.sdkVersion, handlerId = id, handlerAbi = abi,
+        runtime = runtime, runtimeVersion = runtimeVersion, declaredInputs = plan.variant.inputs,
+        enabledInputs = plan.enabledInputs, requestedBackendPolicy = plan.options.backendPolicy,
+        components = mapOf("inference" to ComponentReport(backend, backend)), excludedProfiles = plan.excludedProfiles,
+        fallbackHistory = emptyList(), verification = plan.verification, notes = emptyList(),
+        files = local.files.mapValues { it.value.absolutePath },
+    )
 }
