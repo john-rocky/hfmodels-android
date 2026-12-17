@@ -1860,7 +1860,25 @@
                     "arm64-v8a"
                   ]
                 },
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "mediapipe 1.4.0",
+                    "result": "PASS",
+                    "date": "2026-12-18"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "mediapipe 1.4.0",
+                    "result": "PASS",
+                    "date": "2026-12-18"
+                  }
+                ]
               }
             ]
           }
@@ -8019,7 +8037,25 @@
                     "arm64-v8a"
                   ]
                 },
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "mediapipe 1.4.0",
+                    "result": "PASS",
+                    "date": "2026-12-18"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "mediapipe 1.4.0",
+                    "result": "PASS",
+                    "date": "2026-12-18"
+                  }
+                ]
               }
             ],
             "handler_config": {

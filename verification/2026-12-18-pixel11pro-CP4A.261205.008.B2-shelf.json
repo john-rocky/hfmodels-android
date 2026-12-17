@@ -1,0 +1,26 @@
+[
+  {
+    "model_id": "mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT",
+    "model_commit": "4095b5d6f816902d9bbbbbe81570f345cf694e00",
+    "variant": "8s_i8_stateful",
+    "profile": "cpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "mediapipe 1.4.0",
+    "result": "PASS",
+    "date": "2026-12-18"
+  },
+  {
+    "model_id": "litert-community/Kokoro-82M",
+    "model_commit": "bdb0c6b9f81ad6622711236de0d1f1188b296fca",
+    "variant": "int8_fp16",
+    "profile": "cpu",
+    "level": "MAINTAINER_TESTED",
+    "device": "Pixel 11 Pro",
+    "os_build": "CP4A.261205.008.B2",
+    "runtime": "mediapipe 1.4.0",
+    "result": "PASS",
+    "date": "2026-12-18"
+  }
+]
