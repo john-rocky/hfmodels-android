@@ -139,7 +139,7 @@ class InboxActivity : ComponentActivity() {
         val panel = intent.getBooleanExtra("panel", false)
         val pasted = intent.getStringExtra("paste")
         variant = intent.getStringExtra("variant") ?: "en_s256_fp32"
-        val backend = when (intent.getStringExtra("backend")) { "cpu" -> BackendKind.CPU; "auto" -> null; else -> BackendKind.GPU }
+        val backend = when (intent.getStringExtra("backend")) { "cpu" -> BackendKind.CPU; "gpu" -> BackendKind.GPU; else -> null }
         val network = if (intent.getStringExtra("network") == "offline") NetworkPolicy.Offline else NetworkPolicy.Any
         val autostart = intent.getBooleanExtra("autostart", false)
         val delaySeconds = intent.getIntExtra("delay", 3)

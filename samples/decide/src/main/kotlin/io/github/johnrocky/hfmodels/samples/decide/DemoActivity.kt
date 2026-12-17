@@ -96,7 +96,7 @@ class DemoActivity : ComponentActivity() {
         frame.setOnClickListener { if (model != null && !started) { started = true; scope.launch { runScript() } } }
 
         val variant = intent.getStringExtra("variant") ?: "en_s256_fp32"
-        val backend = when (intent.getStringExtra("backend")) { "cpu" -> BackendKind.CPU; "auto" -> null; else -> BackendKind.GPU }
+        val backend = when (intent.getStringExtra("backend")) { "cpu" -> BackendKind.CPU; "gpu" -> BackendKind.GPU; else -> null }
         scope.launch {
             try {
                 val m = decisions.load(variant, backend) { }
