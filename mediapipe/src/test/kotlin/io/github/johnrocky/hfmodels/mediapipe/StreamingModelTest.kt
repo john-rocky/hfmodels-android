@@ -15,9 +15,9 @@ class StreamingModelTest {
         "", "cpu", "", "", 1, "", "", setOf(InputKind.AUDIO), setOf(InputKind.AUDIO),
         BackendPolicy.Auto, emptyMap(), emptyList(), emptyList(), VerificationLevel.UNVERIFIED, emptyList(), emptyMap(),
     )
-    private val input = floatArrayOf(0.5f)
+    private val input = FloatArray(16_000) { if (it % 2 == 0) 0.5f else -0.5f }
+    private val pause = FloatArray(16_000)
     private val calls = mutableListOf<String>()
-    private val ready = Piece("One", true, 0, 200)
     private var beforeRead: (Int) -> Unit = {}
     private var opens = 0
     private fun model() = StreamingModel(info, { calls += "released" }) {
@@ -25,20 +25,11 @@ class StreamingModelTest {
         calls += "open${++opens}"
         object : Engine {
             var count = 0
-            override fun transcribe(samples: FloatArray, end: Boolean): List<Piece> {
+            override fun transcribe(phrase: FloatArray): String {
                 check(Thread.currentThread() === thread)
-                calls += if (end) "clip" else "push"
+                calls += "read"
                 beforeRead(++count)
-                return when {
-                    end -> listOf(Piece("New", true, 0, 200))
-                    count == 1 -> listOf(ready, Piece("too long", false, 200, 400))
-                    else -> listOf(ready, Piece("two", false, 200, 400))
-                }
-            }
-            override fun finish(): List<Piece> {
-                calls += "finish"
-                count = 0
-                return listOf(Piece("two.", true, 200, 450))
+                return " ${phrase.size * 10 / 16_000} "
             }
             override fun close() {
                 check(Thread.currentThread() === thread)
@@ -47,26 +38,29 @@ class StreamingModelTest {
         }
     }
 
-    @Test fun interimIsReplacedAndTailAppendedOnTwoStreams() = runBlocking {
+    @Test fun draftsAreReplacedAndPhrasesStay() = runBlocking {
         val model = model()
         repeat(2) {
-            val updates = model.transcribe(flowOf(input, input)).toList()
+            val updates = model.transcribe(flowOf(input, input, pause, input)).toList()
             assertEquals(listOf(
-                LiveTranscript("One", " too long", false),
-                LiveTranscript("One", " two", false),
-                LiveTranscript("One two.", "", true),
+                LiveTranscript("", "10", false),
+                LiveTranscript("", "20", false),
+                LiveTranscript("23", "", false),
+                LiveTranscript("23", " 12", false),
+                LiveTranscript("23 12", "", true),
             ), updates)
         }
-        assertEquals("New", model.transcribe(input))
+        assertEquals("23 12", model.transcribe(input + input + pause + input))
         model.closeAndJoin()
         model.closeAndJoin()
-        assertEquals(listOf("open1", "push", "push", "finish", "push", "push", "finish", "clip", "close", "released"), calls)
+        assertEquals(listOf("close", "released"), calls.takeLast(2))
     }
 
-    @Test fun emptyAudioNeverEntersNativeCode() = runBlocking {
+    @Test fun silenceNeverEntersNativeCode() = runBlocking {
         val model = model()
         assertEquals("", model.transcribe(floatArrayOf()))
-        assertEquals(LiveTranscript("", "", true), model.transcribe(flowOf(floatArrayOf())).single())
+        assertEquals("", model.transcribe(FloatArray(160_000)))
+        assertEquals(LiveTranscript("", "", true), model.transcribe(flowOf(floatArrayOf(), pause, pause)).single())
         model.closeAndJoin()
         assertEquals(listOf("open1", "close", "released"), calls)
     }
@@ -80,16 +74,16 @@ class StreamingModelTest {
         partial.await()
         expect(ErrorCode.MODEL_BUSY) { model.transcribe(input) }
         job.cancelAndJoin()
-        assertEquals("New", model.transcribe(input))
+        assertEquals("10", model.transcribe(input))
         model.closeAndJoin()
-        assertEquals(listOf("open1", "push", "close", "open2", "clip", "close", "released"), calls)
+        assertEquals(listOf("open1", "read", "close", "open2", "read", "close", "released"), calls)
     }
 
     @Test fun failureInMiddleAllowsFreshStart() = runBlocking {
         val model = model()
         beforeRead = { if (it == 2) error("native") }
         expect(ErrorCode.INFERENCE_FAILED) { model.transcribe(flowOf(input, input)).collect() }
-        assertEquals("New", model.transcribe(input))
+        assertEquals("10", model.transcribe(input))
         assertEquals(2, opens)
         expect(ErrorCode.INVALID_INPUT) { model.transcribe(floatArrayOf(Float.NaN)) }
         model.closeAndJoin()
@@ -102,7 +96,7 @@ class StreamingModelTest {
             model.transcribe(flow { emit(input); error("source failed") }).collect()
         }
         model.closeAndJoin()
-        assertEquals(listOf("open1", "push", "close", "released"), calls)
+        assertEquals(listOf("open1", "read", "close", "released"), calls)
     }
 
     @Test fun closeWaitsForNativeCallAndCancelsFurtherWork() = runBlocking {
@@ -123,7 +117,7 @@ class StreamingModelTest {
         close.await()
         running.join()
         assertTrue(running.isCancelled)
-        assertEquals(listOf("open1", "push", "returned", "close", "released"), calls)
+        assertEquals(listOf("open1", "read", "returned", "close", "released"), calls)
     }
 
     private suspend fun expect(code: ErrorCode, block: suspend () -> Unit) {

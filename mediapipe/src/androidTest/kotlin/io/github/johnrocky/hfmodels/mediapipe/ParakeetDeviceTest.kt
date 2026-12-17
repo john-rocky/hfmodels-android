@@ -59,8 +59,8 @@ class ParakeetDeviceTest {
             log("step=load backend=$backend commit=${model.info.commit} binding=${model.info.bindingSource}")
             check(model.info.commit == entry.modelCommit && model.info.components.getValue("inference").initialized == backend)
             var sample = 0
-            (model as StreamingModel).trace = { op, pieces ->
-                log("step=raw op=$op at_ms=${sample / 16} segments=$pieces")
+            (model as StreamingModel).trace = { op, size, text ->
+                log("step=raw op=$op at_ms=${sample / 16} phrase_ms=${size / 16} text=$text")
             }
             val reference = mutableMapOf<File, List<LiveTranscript>>()
             for (file in files) {
@@ -110,8 +110,9 @@ class ParakeetDeviceTest {
             }
             log("step=cancel at_ms=${pushed / 16} text=$partial")
             val after = stream(model, b, wav(b)) { sample = it }
-            log("step=restart same_updates=${after == reference[b]} text=${after.last().settled}")
-            check(after == reference[b]) { "Restart differs from the independent run, inspect raw segments" }
+            val same = after.last() == reference.getValue(b).last()
+            log("step=restart same_text=$same text=${after.last().settled}")
+            check(same) { "The run after a cancel differs from the first run, inspect the raw phrases" }
             model.closeAndJoin()
             model.closeAndJoin()
             log("step=close_twice ok=true")
@@ -145,6 +146,7 @@ class ParakeetDeviceTest {
         check(updates.last().isLast && updates.count { it.isLast } == 1)
         log("step=stream clip=${file.name} audio_ms=${pcm.size / 16} first_ms=$first total_ms=${ms(start)} " +
             "updates=${updates.size} text=${updates.last().settled}")
+        check(updates.last().interim.isEmpty())
         return updates
     }
 

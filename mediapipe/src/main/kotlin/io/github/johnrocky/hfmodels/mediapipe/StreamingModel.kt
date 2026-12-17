@@ -12,43 +12,24 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.catch
 
 internal interface Engine : AutoCloseable {
-    fun transcribe(samples: FloatArray, end: Boolean): List<Piece>
-    fun finish(): List<Piece>
+    /** The text of one complete phrase. Nothing is carried over to the next call. */
+    fun transcribe(phrase: FloatArray): String
 }
 
-internal data class Piece(val text: String, val settled: Boolean, val fromMs: Long, val toMs: Long)
-
+/** The text shown so far. */
 private class Recording {
     private val confirmed = StringBuilder()
-    private val seen = mutableSetOf<Piece>()
-    private var pending = ""
 
-    fun update(pieces: List<Piece>, last: Boolean): LiveTranscript {
-        // A flush may contain only the tail. Preserve earlier final segments and ignore exact
-        // timestamped repeats. A new hypothesis replaces the previous one, even if shorter.
-        if (pieces.isNotEmpty()) {
-            val draft = StringBuilder()
-            for (piece in pieces) {
-                if (!piece.settled) draft.appendSegment(piece.text)
-                else if (seen.add(piece)) confirmed.appendSegment(piece.text)
-            }
-            pending = draft.toString()
-        }
-        if (last) {
-            confirmed.appendSegment(pending)
-            pending = ""
-        }
-        val interim = if (needsSpace(confirmed, pending)) " $pending" else pending
-        return LiveTranscript(confirmed.toString(), interim, last)
+    fun settle(text: String) {
+        val words = text.trim()
+        if (words.isEmpty()) return
+        if (confirmed.isNotEmpty()) confirmed.append(' ')
+        confirmed.append(words)
     }
 
-    // Same boundary rule as AudioTranscriberResult.getText().
-    private fun needsSpace(left: CharSequence, right: String) =
-        left.lastOrNull()?.isWhitespace() == false && right.firstOrNull()?.isWhitespace() == false
-
-    private fun StringBuilder.appendSegment(text: String) {
-        if (needsSpace(this, text)) append(' ')
-        append(text)
+    fun show(draft: String, last: Boolean = false): LiveTranscript {
+        val words = draft.trim()
+        return LiveTranscript(confirmed.toString(), if (confirmed.isEmpty() || words.isEmpty()) words else " $words", last)
     }
 }
 
@@ -64,7 +45,7 @@ internal class StreamingModel(
 
     // Access to the engine, including creation and teardown, stays on one thread.
     private var engine: Engine? = null
-    internal var trace: ((String, List<Piece>) -> Unit)? = null
+    internal var trace: ((String, Int, String) -> Unit)? = null
 
     init {
         try {
@@ -95,39 +76,53 @@ internal class StreamingModel(
     }
 
     override suspend fun transcribe(pcm: FloatArray): String = exclusive {
-        if (pcm.isEmpty()) "" else Recording().update(call(pcm, true), true).settled
+        val cutter = PhraseCutter()
+        val recording = Recording()
+        for (phrase in cutter.addChecked(pcm)) recording.settle(read("phrase", phrase))
+        cutter.open()?.let { recording.settle(read("tail", it)) }
+        recording.show("", last = true).settled
     }
 
     override fun transcribe(audio: Flow<FloatArray>) = flow {
         exclusive {
+            val cutter = PhraseCutter()
             val recording = Recording()
-            var started = false
+            var unread = 0
+            var wait = DRAFT_EVERY
             audio.catch { error ->
                 if (error is CancellationException || error is ModelException) throw error
                 throw ModelException(ErrorCode.INVALID_INPUT, "Audio source failed", cause = error)
             }.collect { samples ->
-                if (samples.isNotEmpty()) {
-                    started = true
-                    val pieces = call(samples, false)
-                    if (pieces.isNotEmpty()) emit(recording.update(pieces, false))
+                unread += samples.size
+                for (phrase in cutter.addChecked(samples)) {
+                    recording.settle(read("phrase", phrase))
+                    emit(recording.show(""))
+                    unread = 0
                 }
+                if (unread < wait) return@collect
+                unread = 0
+                val open = cutter.open() ?: return@collect
+                val start = System.nanoTime()
+                val draft = read("draft", open)
+                // Drafts take at most half of the time, so that a slow phone keeps up with the speaker.
+                val took = (System.nanoTime() - start) / 1_000_000 * PhraseCutter.RATE / 1000
+                wait = (took * 2).coerceIn(DRAFT_EVERY.toLong(), PhraseCutter.RATE * 5L).toInt()
+                emit(recording.show(draft))
             }
-            val tail = if (started) call(null, true) else emptyList()
-            emit(recording.update(tail, true))
+            cutter.open()?.let { recording.settle(read("tail", it)) }
+            emit(recording.show("", last = true))
         }
     }
 
-    private suspend fun call(samples: FloatArray?, end: Boolean) = withContext(worker) {
-        if (samples != null && samples.any { it !in -1f..1f }) {
-            throw ModelException(ErrorCode.INVALID_INPUT, "Expected mono PCM in [-1, 1]")
-        }
+    private fun PhraseCutter.addChecked(samples: FloatArray): List<FloatArray> {
+        if (samples.any { it !in -1f..1f }) throw ModelException(ErrorCode.INVALID_INPUT, "Expected mono PCM in [-1, 1]")
+        return add(samples)
+    }
+
+    private suspend fun read(step: String, phrase: FloatArray): String = withContext(worker) {
         val current = open()
         ensureActive()
-        val result = native(ErrorCode.INFERENCE_FAILED) {
-            if (samples == null) current.finish() else current.transcribe(samples, end)
-        }
-        trace?.invoke(if (samples == null) "finish" else if (end) "whole" else "chunk", result)
-        result
+        native(ErrorCode.INFERENCE_FAILED) { current.transcribe(phrase) }.also { trace?.invoke(step, phrase.size, it) }
     }
 
     private suspend fun <T> exclusive(block: suspend () -> T): T = coroutineScope {
@@ -184,5 +179,10 @@ internal class StreamingModel(
     override suspend fun closeAndJoin() {
         close()
         withContext(NonCancellable) { closed.await() }
+    }
+
+    private companion object {
+        /** New audio between two drafts of the open phrase: 600 ms. */
+        const val DRAFT_EVERY = PhraseCutter.RATE * 6 / 10
     }
 }

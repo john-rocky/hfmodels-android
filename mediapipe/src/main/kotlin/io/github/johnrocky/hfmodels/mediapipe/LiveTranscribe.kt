@@ -1,7 +1,6 @@
 package io.github.johnrocky.hfmodels.mediapipe
 
 import com.google.mediapipe.tasks.audio.audiotranscriber.AudioTranscriber
-import com.google.mediapipe.tasks.audio.audiotranscriber.AudioTranscriberResult
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import io.github.johnrocky.hfmodels.*
@@ -44,7 +43,7 @@ internal object MediaPipeHandler : Handler<LiveTranscriber> {
             val base = BaseOptions.builder().setModelAssetPath(file.absolutePath)
                 .setDelegate(if (backend == BackendKind.CPU) Delegate.CPU else Delegate.GPU).build()
             val options = AudioTranscriber.AudioTranscriberOptions.builder()
-                .setBaseOptions(base).setSampleRateHz(16000).setEnableInterimResults(true)
+                .setBaseOptions(base).setSampleRateHz(PhraseCutter.RATE).setEnableInterimResults(false)
                 .setCacheDir(host.cacheDir.absolutePath).build()
             MediaPipeEngine(AudioTranscriber.createFromOptions(context, options))
         }
@@ -52,11 +51,8 @@ internal object MediaPipeHandler : Handler<LiveTranscriber> {
 }
 
 private class MediaPipeEngine(private val task: AudioTranscriber) : Engine {
-    override fun transcribe(samples: FloatArray, end: Boolean) = task.transcribe(samples, end).pieces()
-    override fun finish() = task.finishStream().pieces()
-    override fun close() = task.close()
+    override fun transcribe(phrase: FloatArray): String =
+        task.transcribe(phrase, /* endOfStream = */ true).segments().joinToString(" ") { it.transcript().trim() }
 
-    private fun AudioTranscriberResult.pieces() = segments().map {
-        Piece(it.transcript(), it.isFinal(), it.fromTimestampMs(), it.toTimestampMs())
-    }
+    override fun close() = task.close()
 }

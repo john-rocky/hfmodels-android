@@ -297,7 +297,10 @@ try {
 }
 ```
 
-Both overloads take mono 16 kHz floats in [-1, 1]. Send consecutive chunks without
+Both overloads take mono 16 kHz floats in [-1, 1]. The SDK cuts the audio at pauses, or
+at the quietest place when nobody pauses for 4.8 seconds, and reads each phrase as a clip
+of its own: MediaPipe 1.4.0 reads longer audio in overlapping 5-second windows, and on a
+90-second recording it repeated or changed words where they meet. Send consecutive chunks without
 overlap or padding. Replace the display on each update, joining `settled` and `interim`
 directly. Complete the input normally to flush and get one last update with an empty
 `interim`. Empty audio yields an empty string or a single empty final update.
