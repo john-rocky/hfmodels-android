@@ -1,0 +1,437 @@
+package io.github.johnrocky.modelshelf
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.util.Log
+import android.view.WindowInsets
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.johnrocky.modelshelf.snippets.look
+import io.github.johnrocky.modelshelf.snippets.talk
+import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ShelfDeviceCheck {
+    @get:Rule val ui = createEmptyComposeRule()
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private val app get() = instrumentation.targetContext.applicationContext as ShelfApplication
+    private val args get() = InstrumentationRegistry.getArguments()
+    private val transitions = CopyOnWriteArrayList<ModelTransition>()
+    private lateinit var scenario: ActivityScenario<MainActivity>
+
+    @Test fun shelfWorksOnThisPhone() = onThisPhone { talkBackend, lookBackend ->
+        checkTalk()
+        checkCode()
+        checkLook()
+        checkSwitchBack()
+        runBlocking { app.models.holder.trim() }
+        checkSnippets(talkBackend, lookBackend)
+    }
+
+    /** Stop a turn, ask again, many times: `-e stop_cycles 25`. Skipped without the argument. */
+    @Test fun askingAgainAfterStopWorksEveryTime() {
+        val cycles = args.getString("stop_cycles")?.toInt() ?: 0
+        assumeTrue("pass -e stop_cycles N", cycles > 0)
+        onThisPhone { _, _ -> checkStopCycles(cycles) }
+    }
+
+    /** Every example the app offers, many times: `-e example_runs 6`. The answers are for reading. */
+    @Test fun exampleAnswersForReading() {
+        val runs = args.getString("example_runs")?.toInt() ?: 0
+        assumeTrue("pass -e example_runs N", runs > 0)
+        onThisPhone { _, _ ->
+            for (task in listOf(Task.Look, Task.Talk)) {
+                instrumentation.runOnMainSync { app.controller.download(task) }
+                ui.waitUntil(20 * 60 * 1000L) { app.controller.storage(task).value.onPhone }
+            }
+            // A new load every third run: answers can differ between loads as well as between conversations.
+            repeat(runs) { run ->
+                if (run % 3 == 0) runBlocking { app.models.holder.trim() }
+                for ((file, _, question) in photoExamples) {
+                    val before = current(Task.Look).id
+                    app.example(photoExamples.single { it.file == file }, question)
+                    ui.waitUntil(20_000L) { current(Task.Look).id != before }
+                    logExample(Task.Look, run, file, question)
+                }
+            }
+            repeat(runs) { run ->
+                for (question in talkExamples) {
+                    val before = current(Task.Talk).id
+                    app.controller.openTalkExample(question)
+                    ui.waitUntil(20_000L) { current(Task.Talk).id != before }
+                    logExample(Task.Talk, run, "-", question)
+                }
+            }
+        }
+    }
+
+    private fun logExample(task: Task, run: Int, file: String, question: String) {
+        instrumentation.runOnMainSync { app.controller.send(task) }
+        Log.i(TAG, "RESULT step=example run=$run photo=$file question=$question answer=" + answer(task, 0).replace("\n", "\\n"))
+    }
+
+    private fun onThisPhone(checks: (talkBackend: String, lookBackend: String) -> Unit) {
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java).putExtra("deviceCheck", true)
+        val talkBackend = args.getString("talk_backend") ?: "cpu"
+        val lookBackend = args.getString("look_backend") ?: "cpu"
+        checkBackend(talkBackend)
+        checkBackend(lookBackend)
+        intent.putExtra("talk_backend", talkBackend).putExtra("look_backend", lookBackend)
+        for (extra in listOf("variant", "talk_variant")) args.getString(extra)?.let { intent.putExtra(extra, it) }
+
+        ActivityScenario.launch<MainActivity>(intent).use { activity ->
+            scenario = activity
+            app.models.holder.onLifecycle = { transition ->
+                transitions += transition
+                Log.i(TAG, "RESULT step=${transition.operation} task=${transition.task} " +
+                    "variant=${app.offers.getValue(transition.task).ref.variant} ok=${transition.ok} " +
+                    "seconds=${transition.seconds} MemAvailableBeforeKiB=${transition.memBeforeKiB} " +
+                    "MemAvailableAfterKiB=${transition.memAfterKiB}")
+            }
+            try {
+                checks(talkBackend, lookBackend)
+            } finally {
+                runBlocking { app.models.holder.trim() }
+                app.models.holder.onLifecycle = null
+            }
+        }
+    }
+
+    private fun checkTalk() {
+        step("wall") { await("wall_look") }
+        step("wall_talk_card", "wall_talk") {}
+        step("talk_open") {
+            click("wall_talk")
+            ui.onNodeWithTag("think_first").assertIsOff()
+        }
+        step("talk_think_off", "timing_0") {
+            question("What is 17 + 25? Answer briefly.")
+            askAfterConsent()
+            answer(Task.Talk, 0).also { assertTrue(Regex("\\b42\\b").containsMatchIn(it)) }
+        }
+        step("talk_recreate", "timing_0") {
+            scenario.recreate()
+            answer(Task.Talk, 0).also { assertTrue(Regex("\\b42\\b").containsMatchIn(it)) }
+        }
+        step("talk_think_on", "timing_1") {
+            click("think_first", scroll = false)
+            question("What is 9 + 8? Answer briefly.")
+            tapAsk()
+            answer(Task.Talk, 1).also { assertTrue(Regex("\\b17\\b").containsMatchIn(it)) }
+        }
+        step("talk_stop_while_thinking", "stopped") {
+            question("Find all primes below 600. Work through several methods and check each result.")
+            tapAsk()
+            waitForTurn(Task.Talk, 2) { it.phase == TurnPhase.Thinking && it.reasoning.isNotBlank() }
+            click("stop", scroll = false)
+            waitForTurn(Task.Talk, 2) { it.phase == TurnPhase.Stopped }.reasoning
+        }
+        step("talk_stop_while_answering") {
+            click("think_first", scroll = false)
+            question("List the numbers 1 to 200 in order, one per line, followed by their squares.")
+            tapAsk()
+            waitForTurn(Task.Talk, 3) { it.phase == TurnPhase.Answering && it.text.isNotBlank() }
+            click("stop", scroll = false)
+            waitForTurn(Task.Talk, 3) { it.phase == TurnPhase.Stopped }.text
+        }
+        step("talk_landlord", "timing_0") {
+            click("new_chat", scroll = false)
+            click("talk_example_0")
+            tapAsk()
+            answer(Task.Talk, 0).also { assertTrue(Regex("tap|drip|leak", RegexOption.IGNORE_CASE).containsMatchIn(it)) }
+        }
+    }
+
+    private fun checkStopCycles(cycles: Int) {
+        step("wall") { await("wall_look") }
+        click("wall_talk")
+        question("What is 17 + 25? Answer briefly.")
+        askAfterConsent()
+        answer(Task.Talk, 0)
+        repeat(cycles) { cycle ->
+            val turn = 1 + cycle * 2
+            step("cycle_${cycle}_stop_while_thinking") {
+                click("think_first", scroll = false)
+                question("Find all primes below 600. Work through several methods and check each result.")
+                tapAsk()
+                waitForTurn(Task.Talk, turn) { it.phase == TurnPhase.Thinking && it.reasoning.isNotBlank() }
+                click("stop", scroll = false)
+                waitForTurn(Task.Talk, turn) { it.phase == TurnPhase.Stopped }.reasoning
+            }
+            step("cycle_${cycle}_stop_while_answering") {
+                click("think_first", scroll = false)
+                question("List the numbers 1 to 200 in order, one per line, followed by their squares.")
+                tapAsk()
+                waitForTurn(Task.Talk, turn + 1) { it.phase == TurnPhase.Answering && it.text.isNotBlank() }
+                click("stop", scroll = false)
+                waitForTurn(Task.Talk, turn + 1) { it.phase == TurnPhase.Stopped }.text
+            }
+        }
+    }
+
+    private fun checkCode() {
+        step("talk_code") {
+            click("code", scroll = false)
+            await("copy_kotlin")
+        }
+        ui.onNodeWithText("Close").performClick()
+        ui.waitUntil(10_000L) { !exists("copy_kotlin") }
+    }
+
+    private fun checkLook() {
+        step("look_open") {
+            click("back", scroll = false)
+            click("wall_look")
+            await("selected_photo")
+        }
+        val firstSign = step("look_sign", "timing_0") {
+            askAfterConsent()
+            answer(Task.Look, 0).also(::assertSign)
+        }
+        step("look_follow_up", "timing_1") {
+            question("What should people avoid doing here?")
+            tapAsk()
+            answer(Task.Look, 1).also { assertTrue(it.contains("grass", ignoreCase = true)) }
+        }
+        step("look_chess", "timing_0") {
+            changePhoto("example_object")
+            tapAsk()
+            answer(Task.Look, 0).also { assertTrue(it.contains("chess", ignoreCase = true)) }
+        }
+        step("look_sign_again", "timing_0") {
+            changePhoto("example_sign")
+            tapAsk()
+            answer(Task.Look, 0).also {
+                // The wording may differ between two CPU runs; nothing of the chess conversation may show.
+                assertSign(it)
+                assertTrue(!it.contains("chess", ignoreCase = true))
+                Log.i(TAG, "RESULT step=look_sign_again same_as_first=${it == firstSign}")
+                assertEquals(listOf("load"), operations(Task.Look))
+            }
+        }
+    }
+
+    private fun checkSwitchBack() {
+        step("shelf") {
+            click("back", scroll = false)
+            click("tab_shelf", scroll = false)
+            await("open_talk")
+        }
+        step("switch_back_to_talk", "timing_1") {
+            click("open_talk")
+            question("What is 3 + 4? Answer briefly.")
+            tapAsk()
+            answer(Task.Talk, 1).also {
+                assertTrue(Regex("\\b7\\b").containsMatchIn(it))
+                assertEquals(listOf("load", "close", "load"), operations(Task.Talk))
+                assertEquals(listOf("load", "close"), operations(Task.Look))
+            }
+        }
+        step("switch_back_to_look", "timing_0") {
+            click("back", scroll = false)
+            click("tab_wall", scroll = false)
+            val previousId = current(Task.Look).id
+            click("wall_look")
+            ui.waitUntil(120_000L) { current(Task.Look).id != previousId }
+            await("selected_photo")
+            tapAsk()
+            answer(Task.Look, 0).also {
+                assertSign(it)
+                assertEquals(listOf("load", "close", "load"), operations(Task.Look))
+                assertEquals(listOf("load", "close", "load", "close"), operations(Task.Talk))
+            }
+        }
+    }
+
+    private fun checkSnippets(talkBackend: String, lookBackend: String) {
+        step("talk_snippet") {
+            val offer = app.offers.getValue(Task.Talk)
+            val text = StringBuilder()
+            runBlocking {
+                withTimeout(30 * 60 * 1000L) {
+                    talk(app, offer.ref, "What is 17 + 25? Answer briefly.",
+                        checkBackend(talkBackend)) { text.append(it) }
+                }
+            }
+            text.toString().also { assertTrue(Regex("\\b42\\b").containsMatchIn(it)) }
+        }
+        step("look_snippet") {
+            val offer = app.offers.getValue(Task.Look)
+            val photo = current(Task.Look).photo!!.jpeg
+            val text = StringBuilder()
+            runBlocking {
+                withTimeout(30 * 60 * 1000L) {
+                    look(app, offer.ref, photo, photoExamples.first().question,
+                        checkBackend(lookBackend)) { text.append(it) }
+                }
+            }
+            text.toString().also(::assertSign)
+        }
+    }
+
+    private fun assertSign(text: String) {
+        assertTrue(Regex("\\bKEEP\\s+OFF\\b", RegexOption.IGNORE_CASE).containsMatchIn(
+            answerMarkdown(text).text,
+        ))
+    }
+
+    private fun operations(task: Task) = transitions.filter { it.task == task && it.ok }.map { it.operation }
+
+    private fun changePhoto(tag: String) {
+        click("change_photo")
+        click(tag)
+        await("selected_photo")
+    }
+
+    /**
+     * The keyboard slides in after the question is typed and moves the bar above it; Compose's idle wait does not cover
+     * that. Wait until the button stands still, then tap once. `-e settle false` taps at once, and says where the tap went.
+     */
+    private fun tapAsk() {
+        if (args.getString("settle") != "false") {
+            var last = askBounds()
+            var since = System.nanoTime()
+            ui.waitUntil(10_000L) {
+                val now = askBounds()
+                if (now != last) { last = now; since = System.nanoTime() }
+                System.nanoTime() - since > 400_000_000L
+            }
+        }
+        val turns = { Task.entries.sumOf { current(it).turns.size } }
+        val before = turns()
+        val at = askBounds()
+        click("ask", scroll = false)
+        val sent = { turns() > before || exists("confirm_download") }
+        try {
+            ui.waitUntil(3_000L) { sent() }
+        } catch (missed: ComposeTimeoutException) {
+            Log.e(TAG, "MISSED_TAP tappedCentre=${at.center} buttonBefore=$at buttonNow=${askBounds()} " +
+                "keyboard=${keyboardShown()} enabled=${askEnabled()}")
+            if (args.getString("settle") != "false") throw missed
+            click("ask", scroll = false)
+            ui.waitUntil(3_000L) { sent() }
+            Log.e(TAG, "MISSED_TAP second tap sent it")
+        }
+    }
+
+    private fun askBounds() = ui.onNodeWithTag("ask").fetchSemanticsNode().boundsInWindow
+    private fun askEnabled() = SemanticsProperties.Disabled !in ui.onNodeWithTag("ask").fetchSemanticsNode().config
+    private fun keyboardShown(): Boolean {
+        var shown = false
+        scenario.onActivity { shown = it.window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true }
+        return shown
+    }
+
+    private fun askAfterConsent() {
+        tapAsk()
+        if (exists("confirm_download")) click("confirm_download")
+    }
+
+    private fun current(task: Task) = app.controller.conversation(task).value
+
+    private fun waitForTurn(task: Task, index: Int, ready: (Turn) -> Boolean): Turn {
+        // Only the first turn can include a download.
+        val limit = if (index == 0) 30 * 60 * 1000L else 3 * 60 * 1000L
+        try {
+            ui.waitUntil(limit) {
+                val turn = current(task).turns.getOrNull(index)
+                check(turn?.phase != TurnPhase.Error && !exists("error")) {
+                    "Shelf reported an error: ${turn?.problem ?: app.controller.storage(task).value.problem}"
+                }
+                turn != null && ready(turn)
+            }
+        } catch (timeout: ComposeTimeoutException) {
+            logStall(task, index)
+            throw timeout
+        }
+        return current(task).turns[index]
+    }
+
+    /** What the app was doing when a turn did not get where the check waited for it. */
+    private fun logStall(task: Task, index: Int) {
+        val now = current(task)
+        Log.e(TAG, "STALL waitingForTurn=$index turns=${now.turns.size} thinkFirst=${now.thinkFirst} " +
+            "draft=${now.draft.length} last=${now.turns.lastOrNull()?.let { "${it.phase} reasoning=${it.reasoning.length} text=${it.text.length}" }}")
+        for ((thread, stack) in Thread.getAllStackTraces()) {
+            Log.e(TAG, "STALL thread=${thread.name} state=${thread.state} " + stack.take(14).joinToString(" < "))
+        }
+        File("/proc/self/task").listFiles().orEmpty().forEach { entry ->
+            val stat = runCatching { File(entry, "stat").readText().trim() }.getOrNull() ?: return@forEach
+            val fields = stat.substringAfterLast(") ").split(" ")
+            Log.e(TAG, "STALL native=${stat.substringAfter("(").substringBeforeLast(")")} state=${fields[0]} utime=${fields[11]}")
+        }
+    }
+
+    private fun answer(task: Task, index: Int) = waitForTurn(task, index) { it.phase == TurnPhase.Answered }.text
+
+    private fun question(text: String) = ui.onNodeWithTag("question").performTextReplacement(text)
+    private fun click(tag: String, scroll: Boolean = true) {
+        val node = ui.onNodeWithTag(tag)
+        if (scroll) node.performScrollTo()
+        node.performClick()
+    }
+    private fun exists(tag: String) = ui.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    private fun await(tag: String) = ui.waitUntil(120_000L) { exists(tag) }
+
+    private fun <T> step(name: String, drawnTag: String? = null, action: () -> T): T {
+        val start = System.nanoTime()
+        try {
+            val result = action()
+            val seconds = (System.nanoTime() - start) / 1e9
+            drawnTag?.let { ui.onNodeWithTag(it).performScrollTo().assertIsDisplayed() }
+            screenshot(name)
+            val answer = (result as? String)?.replace("\\", "\\\\")?.replace("\n", "\\n")
+            Log.i(TAG, "RESULT step=$name ok=true seconds=$seconds" +
+                if (answer == null) "" else " answer=$answer")
+            return result
+        } catch (error: Throwable) {
+            Log.e(TAG, "RESULT step=$name ok=false ${error.message}")
+            throw error
+        }
+    }
+
+    private fun screenshot(name: String) {
+        ui.waitForIdle()
+        val frame = CountDownLatch(1)
+        scenario.onActivity { activity ->
+            val view = activity.window.decorView
+            view.postOnAnimation { view.postOnAnimation { frame.countDown() } }
+        }
+        check(frame.await(5, TimeUnit.SECONDS)) { "No final frame for $name" }
+        instrumentation.waitForIdleSync()
+        val dir = checkNotNull(instrumentation.targetContext.getExternalFilesDir("device-check"))
+        val image = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        try {
+            File(dir, "$name.png").outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        } finally {
+            image.recycle()
+        }
+    }
+
+    private companion object {
+        const val TAG = "hfmodels-check"
+    }
+}

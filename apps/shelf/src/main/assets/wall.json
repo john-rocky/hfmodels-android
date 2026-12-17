@@ -1,0 +1,27 @@
+[
+  {
+    "task": "Look",
+    "model_id": "litert-community/MiniCPM-V-4.7-1B",
+    "variant": "vl_int8vis",
+    "input": {
+      "photo": "sign.webp",
+      "question": "What does this sign say?"
+    },
+    "recorded_answer": "The sign says:  \n**Please  \nKEEP  \nOFF THE GRASS**\n\nIt’s a simple, bold warning sign placed in a grassy area to remind people not to stand or walk on the grass.",
+    "phone": "Pixel 8a",
+    "backend": "CPU",
+    "date": "2026-12-16"
+  },
+  {
+    "task": "Talk",
+    "model_id": "litert-community/LFM3-1.7B-LiteRT",
+    "variant": "int8_ekv4096",
+    "input": {
+      "question": "Write a two-sentence text to my landlord: the kitchen tap drips."
+    },
+    "recorded_answer": "Hi [Landlord's Name], I wanted to let you know that the kitchen tap has been dripping and needs to be fixed. Please let me know when you can take a look at it.",
+    "phone": "Pixel 8a",
+    "backend": "CPU",
+    "date": "2026-12-16"
+  }
+]

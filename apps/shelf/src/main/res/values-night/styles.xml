@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.ModelShelf" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#121311</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

@@ -21,6 +21,8 @@ local.properties
 !litert/src/test/resources/zipformer/*.bin
 # And the three pictures at the top of the README (190 KB)
 !docs/images/*.jpg
+# Model Shelf bundles the three verified CC0 photos from samples/look/tools/examples.json.
+!apps/shelf/src/main/assets/examples/*.jpg
 
 # Build outputs
 *.apk
