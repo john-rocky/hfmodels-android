@@ -47,8 +47,10 @@ Speech longer than 15 s is cut at 15 s (the speech model's window), and each par
 
 ## Build and install
 
+Build this sample with LiteRT-LM 0.19.1; the repo's default is 0.20.1. The device check passes on both, but on 2026-12-17 Qwen3-ASR heard one of the five Spanish sentences wrong on 0.20.1, on a Galaxy S26 and a Pixel 11 Pro: "aquí no aceptamos tarjetas de crédito" (we don't take credit cards) came out as "aquí aceptamos tarjetas de crédito" (we take credit cards). With 0.19.1 the same Pixel 11 Pro heard it right, both times.
+
 ```sh
-./gradlew :samples:translate:assembleDebug
+./gradlew :samples:translate:assembleDebug -PlitertlmVersion=0.19.1
 adb install -r samples/translate/build/outputs/apk/debug/translate-debug.apk
 adb shell pm grant io.github.johnrocky.hfmodels.samples.translate android.permission.RECORD_AUDIO
 ```
@@ -115,7 +117,7 @@ For scripted runs of the debug build (`adb shell am start -n $P/.MainActivity <e
 The fixtures are made on a Mac by `fixtures/make_fixtures.sh` (macOS `say` voices, ffmpeg, python3): for each pair the ten sentences of `sentences.tsv`, silence, quiet noise, 35 s of speech, a sentence in the other language and `pause_resume.wav`, 16 kHz mono 16-bit, next to `sentences.tsv` and `pause_resume.tsv`. On the Mac that made the fixtures the device checks used (macOS 27.0, ffmpeg 9.0.1), the script gives the same 30 WAVs, byte for byte (`fixtures/SHA256SUMS`). The check also reads `mac_asr.tsv` (id, a transcript to print beside the phone's) when it is there; it is not needed.
 
 ```sh
-./gradlew :samples:translate:assembleDebug :samples:translate:assembleDebugAndroidTest
+./gradlew :samples:translate:assembleDebug :samples:translate:assembleDebugAndroidTest -PlitertlmVersion=0.19.1
 adb install -r samples/translate/build/outputs/apk/debug/translate-debug.apk
 adb install -r samples/translate/build/outputs/apk/androidTest/debug/translate-debug-androidTest.apk
 bash samples/translate/fixtures/make_fixtures.sh fx
