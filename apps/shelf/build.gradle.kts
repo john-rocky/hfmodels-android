@@ -52,6 +52,7 @@ android {
 
 dependencies {
     implementation(project(":litertlm"))
+    implementation(project(":mediapipe"))
     implementation(platform("androidx.compose:compose-bom:2026.06.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.12.1")
@@ -105,7 +106,7 @@ abstract class ShelfSnippets : DefaultTask() {
 
 val shelfSnippets = tasks.register<ShelfSnippets>("shelfSnippets") {
     val source = layout.projectDirectory.dir("src/main/kotlin/io/github/johnrocky/modelshelf/snippets")
-    sources.from(source.file("TalkSnippet.kt"), source.file("LookSnippet.kt"))
+    sources.from(source.file("TalkSnippet.kt"), source.file("LookSnippet.kt"), source.file("ListenSnippet.kt"))
     assets.set(layout.buildDirectory.dir("generated/shelf/snippetAssets"))
 }
 

@@ -8,6 +8,7 @@ import org.json.JSONArray
 enum class Task(val title: String, val modelId: String, val modelName: String, val purpose: String) {
     Talk("Talk", "litert-community/LFM3-1.7B-LiteRT", "LFM3-1.7B", "Ask questions and work through ideas."),
     Look("Look", "litert-community/MiniCPM-V-4.7-1B", "MiniCPM-V-4.7-1B", "Read signs and answer questions about photos."),
+    Listen("Listen", "litert-community/parakeet-tdt-0.6b-v3", "Parakeet TDT 0.6B v3", "Turn speech into text as you talk."),
 }
 
 data class Offer(
@@ -31,6 +32,7 @@ fun catalogOffers(catalog: Catalog, variants: Map<Task, String> = emptyMap()): M
         when (licence.id) {
             "lfm-1.0" -> "LFM Open License v1.0"
             "apache-2.0" -> "Apache 2.0"
+            "cc-by-4.0" -> "CC BY 4.0"
             else -> licence.id
         }, requireNotNull(licence.url),
         variant.profiles.flatMap { it.verification }.filter { it.result == "PASS" }

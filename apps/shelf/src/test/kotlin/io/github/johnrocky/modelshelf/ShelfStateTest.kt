@@ -19,6 +19,9 @@ import io.github.johnrocky.hfmodels.litertlm.text
 import java.io.File
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import io.github.johnrocky.hfmodels.speech.LiveTranscriber
+import io.github.johnrocky.hfmodels.speech.LiveTranscript
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -172,6 +175,79 @@ class ShelfStateTest {
         val answer = answerMarkdown("# Sign\n- **KEEP  \nOFF** the grass\n1. Stay on the path")
         assertEquals("Sign\n• KEEP\nOFF the grass\n1. Stay on the path", answer.text)
         assertEquals(listOf("Sign", "KEEP\nOFF"), answer.spanStyles.map { answer.text.substring(it.start, it.end) })
+    }
+
+    @Test fun stopFlushesButCancellationDropsWordsAndReleasesCapture() = runTest {
+        var captures = 0
+        var flushes = 0
+        var opens = 0
+        val source = AudioSource {
+            flow {
+                captures++
+                try {
+                    emit(floatArrayOf(.25f))
+                    awaitCancellation()
+                } finally {
+                    captures--
+                }
+            }
+        }
+        val fake = object : LiveTranscriber {
+            override val info = FakeModel().info
+            override fun close() { opens-- }
+            override suspend fun closeAndJoin() = close()
+            override suspend fun transcribe(pcm: FloatArray) = error("Expected streaming")
+            override fun transcribe(audio: Flow<FloatArray>) = flow {
+                var heard = false
+                audio.collect { samples ->
+                    heard = samples.any { it != 0f }
+                    if (heard) emit(LiveTranscript("The", " coast", false))
+                }
+                flushes++
+                emit(LiveTranscript(if (heard) "The coast." else "", "", true))
+            }
+        }
+        val holder = ModelHolder { task ->
+            if (task == Task.Listen) {
+                assertEquals(0, opens++)
+                fake
+            } else {
+                assertEquals(0, opens)
+                FakeModel()
+            }
+        }
+        val listening = Listening(holder, this)
+        listening.start(source)
+        runCurrent()
+        assertEquals(1, captures)
+        assertEquals(" coast", listening.state.value.interim)
+        assertTrue(listening.state.value.level > 0)
+        listening.stop()
+        runCurrent()
+        assertEquals(0, captures)
+        assertEquals("The coast.", listening.state.value.settled)
+        assertEquals(ListenPhase.Finished, listening.state.value.phase)
+        listening.start(source)
+        runCurrent()
+        listening.cancel()
+        runCurrent()
+        assertEquals(0, captures)
+        assertEquals(ListenState(), listening.state.value)
+        assertEquals(1, flushes)
+        listening.start(AudioSource { flow { emit(FloatArray(1600)) } })
+        runCurrent()
+        assertEquals(ListenState(phase = ListenPhase.Finished), listening.state.value)
+        assertEquals(2, flushes)
+        holder.withSession(Task.Talk, 0, emptyList()) { _, _, _, _ -> }
+        assertEquals(0, opens)
+        holder.trim()
+    }
+
+    @Test fun exampleProducesConsecutiveBlocksAndShortTail() = runTest {
+        val original = FloatArray(3201) { it / 4000f }
+        val blocks = SpeechClip(original).chunks().toList()
+        assertEquals(listOf(1600, 1600, 1), blocks.map { it.size })
+        assertArrayEquals(original, blocks.reduce { a, b -> a + b }, 0f)
     }
 
     private class FakeModel : ChatModel {

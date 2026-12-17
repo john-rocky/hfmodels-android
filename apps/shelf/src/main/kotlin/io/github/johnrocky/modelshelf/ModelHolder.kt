@@ -5,6 +5,8 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import java.io.File
+import io.github.johnrocky.hfmodels.PreparedModel
+import io.github.johnrocky.hfmodels.speech.LiveTranscriber
 import kotlinx.coroutines.Dispatchers
 import io.github.johnrocky.hfmodels.litertlm.ChatModel
 import io.github.johnrocky.hfmodels.litertlm.ChatSession
@@ -14,8 +16,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** One model slot and one session, held until switching tasks, deleting the model or going to background. */
-class ModelHolder(private val prepare: suspend (Task) -> ChatModel) {
-    private class Open(val task: Task, val model: ChatModel) {
+class ModelHolder(private val prepare: suspend (Task) -> PreparedModel) {
+    private class Open(val task: Task, val model: PreparedModel) {
         var conversationId: Int? = null
         var session: ChatSession? = null
     }
@@ -24,14 +26,23 @@ class ModelHolder(private val prepare: suspend (Task) -> ChatModel) {
     private var open: Open? = null
     var onLifecycle: ((ModelTransition) -> Unit)? = null
 
+    private suspend fun load(task: Task): Open {
+        if (open?.task != task) closeModel()
+        return open ?: Open(task, measure(task, "load") { prepare(task) }).also { open = it }
+    }
+
+    internal suspend fun withTranscriber(run: suspend (LiveTranscriber) -> Unit) = lock.withLock {
+        run(load(Task.Listen).model as LiveTranscriber)
+    }
+
     suspend fun <T> withSession(
         task: Task,
         conversationId: Int,
         history: List<Message>,
         run: suspend (ChatSession, firstTurn: Boolean, backend: String, Channel?) -> T,
     ): T = lock.withLock {
-        if (open?.task != task) closeModel()
-        val active = open ?: Open(task, measure(task, "load") { prepare(task) }).also { open = it }
+        val active = load(task)
+        val chat = active.model as ChatModel
         try {
             val first = active.session == null || active.conversationId != conversationId
             if (first) {
@@ -39,11 +50,11 @@ class ModelHolder(private val prepare: suspend (Task) -> ChatModel) {
                 active.conversationId = conversationId
                 val sampler = if (task == Task.Look) SamplerConfig(topK = 1, topP = 0.95, temperature = 1.0) else null
                 val config = ConversationConfig(initialMessages = history, samplerConfig = sampler)
-                active.session = active.model.createConversation(config)
+                active.session = chat.createConversation(config)
             }
             val backend = active.model.info.components["language"]?.initialized?.name
                 ?: active.model.info.profileId
-            val thoughtChannel = active.model.thinking.channels.firstOrNull { it.channelName == "thought" }
+            val thoughtChannel = chat.thinking.channels.firstOrNull { it.channelName == "thought" }
             run(checkNotNull(active.session), first, backend, thoughtChannel)
         } catch (failure: Exception) {
             closeSession(active)

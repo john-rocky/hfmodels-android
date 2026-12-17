@@ -93,6 +93,10 @@ class ShelfScreensTest {
                     if (name == "look-answered") ui.onNodeWithTag("selected_photo").performScrollTo()
                     if (name == "talk-first-run") ui.onNodeWithTag("think_first").assertIsOff()
                     capture("$name-$theme$suffix", 1080, 2400)
+                    if (name == "shelf-on-phone") {
+                        ui.onNodeWithTag("open_listen").performScrollTo().assertIsDisplayed()
+                        capture("shelf-listen-$theme$suffix", 1080, 2400)
+                    }
                     if (name == "wall") {
                         ui.onNodeWithTag("wall_talk").performScrollTo().assertIsDisplayed()
                         capture("wall-talk-card-$theme$suffix", 1080, 2400)
@@ -216,6 +220,43 @@ class ShelfScreensTest {
         assertEquals(afterReading, scroll().first)
     }
 
+    @Test fun listenFollowsNewWordsUntilTheReaderScrollsUp() {
+        val base = cases(base()).single { it.first == "listen-listening" }.second
+        val current = mutableStateOf(base)
+        ui.setContent { ShelfTheme(false) { ShelfContent(current.value) } }
+        val list = ui.onNodeWithTag("conversation_list")
+        fun scroll() = list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].let {
+            it.value() to it.maxValue()
+        }
+        fun words(n: Int) = ui.runOnIdle {
+            current.value = base.copy(listen = base.listen.copy(settled = "Along the coast.\n".repeat(n)))
+        }
+        words(60)
+        assertTrue(scroll().first > 0)
+        words(75)
+        assertEquals(scroll().second, scroll().first)
+        list.performTouchInput { swipeDown() }
+        val paused = scroll().first
+        assertTrue(paused < scroll().second)
+        words(90)
+        assertEquals(paused, scroll().first)
+        ui.onNodeWithTag("listen_stop").assertIsDisplayed()
+    }
+
+    @Test fun listenOfferAndExampleFollowThePackagedFiles() {
+        val view = cases(base()).single { it.first == "listen-empty" }.second
+        val offer = view.offers.getValue(Task.Listen)
+        assertEquals(614588752L, offer.bytes)
+        assertTrue(offer.phones.isEmpty())
+        assertEquals("CC BY 4.0", offer.licence)
+        val clip = assets.open("examples/speech.wav").use { SpeechClip.read(it.readBytes()) }
+        val current = mutableStateOf(view.copy(hasExample = !clip.silent))
+        ui.setContent { ShelfTheme(false) { ShelfContent(current.value) } }
+        if (clip.silent) ui.onNodeWithTag("try_speech").assertDoesNotExist()
+        ui.runOnIdle { current.value = view.copy(hasExample = true) }
+        ui.onNodeWithTag("try_speech").assertIsDisplayed()
+    }
+
     @Test fun portraitComposerStaysAboveIme() = checkIme(Page.Talk, 800, 300)
 
     @Test
@@ -294,6 +335,17 @@ class ShelfScreensTest {
         add("shelf-on-phone" to shelfReady)
         add("shelf-delete-confirmation" to shelfReady.copy(sheet = Sheet(SheetKind.Delete, Task.Look)))
         add("shelf-error" to shelf.copy(storage = base.storage + (Task.Talk to Storage(problem = offline))))
+
+        val listen = base.copy(page = Page.Listen, storage = downloaded)
+        val words = "I’ll take the train on Friday."
+        add("listen-empty" to listen)
+        add("listen-listening" to listen.copy(listen = ListenState(ListenPhase.Listening,
+            words, " Meet me by the station", level = .58f)))
+        add("listen-finished" to listen.copy(listen = ListenState(ListenPhase.Finished,
+            "$words Meet me by the station at noon.")))
+        add("listen-denied" to listen.copy(denied = true))
+        add("listen-heard-nothing" to listen.copy(listen = ListenState(ListenPhase.Finished)))
+        add("listen-code-sheet" to listen.copy(sheet = Sheet(SheetKind.Code, Task.Listen)))
 
         addTalk("first-run", Conversation(), storage = base.storage)
         addTalk("think-first-on", talkInput.copy(thinkFirst = true))

@@ -28,6 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -55,6 +58,9 @@ data class ShelfView(
     val storageBytes: Long,
     val conversation: Conversation = Conversation(),
     val sheet: Sheet? = null,
+    val listen: ListenState = ListenState(),
+    val denied: Boolean = false,
+    val hasExample: Boolean = false,
 )
 
 data class Actions(
@@ -75,19 +81,30 @@ data class Actions(
     val pick: () -> Unit = {},
     val take: () -> Unit = {},
     val chooseExamples: () -> Unit = {},
+    val startListening: () -> Unit = {},
+    val stopListening: () -> Unit = {},
+    val clearTranscript: () -> Unit = {},
+    val trySpeech: () -> Unit = {},
 )
 
 @Composable
-fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit) {
+fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit, start: () -> Unit, denied: Boolean) {
     val controller = app.controller
     val page by controller.page.collectAsState()
     val sheet by controller.sheet.collectAsState()
     val storageBytes by controller.storageBytes.collectAsState()
     val talkStore by controller.storage(Task.Talk).collectAsState()
     val lookStore by controller.storage(Task.Look).collectAsState()
+    val listenStore by controller.storage(Task.Listen).collectAsState()
+    val listen by controller.listening.state.collectAsState()
+    val example by produceState<SpeechClip?>(null, page) {
+        value = if (page != Page.Listen) null else withContext(Dispatchers.IO) {
+            app.assets.open("examples/speech.wav").use { SpeechClip.read(it.readBytes()) }.takeUnless { it.silent }
+        }
+    }
     val talk by controller.conversation(Task.Talk).collectAsState()
     val look by controller.conversation(Task.Look).collectAsState()
-    val actions = remember(controller, pick, take) {
+    val actions = remember(controller, pick, take, start, example) {
         Actions(
             controller::open, controller::back,
             visit = { entry ->
@@ -99,12 +116,18 @@ fun ShelfApp(app: ShelfApplication, pick: () -> Unit, take: () -> Unit) {
             download = controller::download, cancelDownload = controller::cancelDownload, delete = controller::delete,
             draft = controller::draft, think = controller::think, newChat = controller::newChat,
             send = controller::send, stop = controller::stop,
+            startListening = start, stopListening = controller.listening::stop, clearTranscript = controller.listening::clear,
+            trySpeech = { example?.let { controller.listening.start(it, example = true) } },
             example = { app.example(it) }, pick = pick, take = take, chooseExamples = controller::clearPhoto,
         )
     }
     ShelfTheme {
-        ShelfContent(ShelfView(page, app.offers, app.wall, mapOf(Task.Talk to talkStore, Task.Look to lookStore),
-            storageBytes, if (page == Page.Look) look else talk, sheet), actions)
+        ShelfContent(ShelfView(page, app.offers, app.wall, mapOf(Task.Talk to talkStore, Task.Look to lookStore, Task.Listen to listenStore),
+            storageBytes, when (page) {
+                Page.Look -> look
+                Page.Talk -> talk
+                else -> Conversation()
+            }, sheet, listen, denied, example != null), actions)
     }
 }
 
@@ -144,7 +167,7 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
             HorizontalDivider(color = colors.outlineVariant)
             key(view.page) {
                 val scroll = rememberScrollState()
-                val following = remember(view.conversation.id, view.conversation.turns.size) {
+                val following = remember(view.conversation.id, view.conversation.turns.size, view.listen.phase == ListenPhase.Loading) {
                     mutableStateOf(true)
                 }
                 val manualScroll = remember(following, scroll) {
@@ -162,7 +185,7 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
                         }
                     }
                 }
-                if (task != null && view.conversation.turns.isNotEmpty()) {
+                if (task == Task.Listen || (task != null && view.conversation.turns.isNotEmpty())) {
                     LaunchedEffect(scroll, following) {
                         snapshotFlow { scroll.maxValue }.collect { bottom ->
                             if (following.value) scroll.scrollTo(bottom)
@@ -176,6 +199,7 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     when (view.page) {
+                        Page.Listen -> ListenScreen(view, actions)
                         Page.Wall -> WallScreen(view.wall, actions.visit)
                         Page.Shelf -> ShelfScreen(view.offers, view.storage, view.storageBytes, actions)
                         Page.Talk -> TalkScreen(view.conversation, view.storage.getValue(Task.Talk), actions)
@@ -184,7 +208,8 @@ fun ShelfContent(view: ShelfView, actions: Actions = Actions()) {
                 }
                 if (task != null) {
                     Hairline()
-                    Composer(task, view.conversation, view.storage.getValue(task), actions)
+                    if (task == Task.Listen) ListenControls(view, actions)
+                    else Composer(task, view.conversation, view.storage.getValue(task), actions)
                 }
             }
         }

@@ -69,7 +69,7 @@ fun ShelfSheet(sheet: Sheet, offer: Offer, storage: Storage, actions: Actions) {
                         Text("${size(offer.bytes)} download", style = MaterialTheme.typography.bodyLarge)
                         if (storage.canContinue) Quiet("${bytes(storage.bytes)} / ${bytes(storage.total)} so far")
                         Link(offer.licence, offer.licenceUrl)
-                        Text("The model stays on this phone. Nothing you type or show leaves it.",
+                        Text("You can delete this model from Shelf at any time.",
                             style = MaterialTheme.typography.bodyLarge)
                         Quiet("On a metered connection, the download counts toward your data plan.")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,7 +117,8 @@ private fun CodeSheet(offer: Offer, close: () -> Unit) {
     val sdk = HfModelsVersion.SDK_VERSION
     val version = sdk.removeSuffix("-SNAPSHOT")
     Column {
-        val dependency = "io.github.john-rocky.hfmodels:hfmodels-litertlm:$version"
+        val module = if (offer.task == Task.Listen) "mediapipe" else "litertlm"
+        val dependency = "io.github.john-rocky.hfmodels:hfmodels-$module:$version"
         CodeBlock("Gradle", "implementation(\"$dependency\")",
             "implementation(\n    \"$dependency\"\n)")
         if (sdk.endsWith("-SNAPSHOT")) Quiet("This version is not on Maven Central yet.", Modifier.padding(top = 6.dp))
@@ -126,6 +127,7 @@ private fun CodeSheet(offer: Offer, close: () -> Unit) {
         "    variant = \"${offer.ref.variant}\",\n)"
     CodeBlock("Model", model)
     Quiet("Pass this ModelRef as ref. Copy includes the Kotlin imports.")
+    if (offer.task == Task.Listen) Quiet("Supply 16 kHz mono audio as floats from −1 to 1. End the flow to finish.")
     CodeBlock("Kotlin", kotlin, kotlin.substringAfter("\n\n", kotlin))
 }
 

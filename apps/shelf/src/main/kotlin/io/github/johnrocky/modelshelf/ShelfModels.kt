@@ -14,7 +14,8 @@ import io.github.johnrocky.hfmodels.ModelPlan
 import io.github.johnrocky.hfmodels.NetworkPolicy
 import io.github.johnrocky.hfmodels.Tasks
 import io.github.johnrocky.hfmodels.catalog.Catalog
-import io.github.johnrocky.hfmodels.litertlm.ChatModel
+import io.github.johnrocky.hfmodels.PreparedModel
+import io.github.johnrocky.hfmodels.mediapipe.LiveTranscribe
 import io.github.johnrocky.hfmodels.store.ArtifactRef
 import io.github.johnrocky.hfmodels.store.ModelStore
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,7 @@ class ShelfModels(
 
     suspend fun download(task: Task, progress: (LoadEvent) -> Unit) {
         val offer = offers.getValue(task)
-        val plan = models.inspect(offer.ref, Tasks.Chat, options(task, NetworkPolicy.Any))
+        val plan = planFor(task, NetworkPolicy.Any)
         check(plan.files.map { it.sha256 }.toSet() == offer.hashes) {
             "The pinned model files differ from the files offered for download."
         }
@@ -64,9 +65,12 @@ class ShelfModels(
 
     suspend fun storageBytes(): Long = withContext(Dispatchers.IO) { models.cacheBytes() }
 
-    private suspend fun cachedPlan(task: Task): ModelPlan<ChatModel> {
+    private suspend fun cachedPlan(task: Task) = planFor(task, NetworkPolicy.Offline)
+
+    private suspend fun planFor(task: Task, network: NetworkPolicy): ModelPlan<out PreparedModel> {
         // The pinned commit is in the bundled catalog, so this works offline.
-        return models.inspect(offers.getValue(task).ref, Tasks.Chat, options(task, NetworkPolicy.Offline))
+        val operation = if (task == Task.Listen) LiveTranscribe else Tasks.Chat
+        return models.inspect(offers.getValue(task).ref, operation, options(task, network))
     }
 
     private fun options(task: Task, network: NetworkPolicy) =
@@ -74,7 +78,11 @@ class ShelfModels(
             networkPolicy = network,
             // On the GPU, LFM3 int8 left an 8 GB Pixel 8a under 0.8 GB free and MiniCPM-V did not load twice on a Pixel 11 Pro.
             backendPolicy = backends[task] ?: BackendPolicy.Require(BackendKind.CPU),
-            requiredInputs = if (task == Task.Look) setOf(InputKind.TEXT, InputKind.IMAGE) else setOf(InputKind.TEXT),
+            requiredInputs = when (task) {
+                Task.Look -> setOf(InputKind.TEXT, InputKind.IMAGE)
+                Task.Listen -> setOf(InputKind.AUDIO)
+                Task.Talk -> setOf(InputKind.TEXT)
+            },
         )
 }
 

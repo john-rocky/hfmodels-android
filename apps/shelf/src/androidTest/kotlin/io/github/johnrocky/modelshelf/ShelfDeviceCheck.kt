@@ -18,6 +18,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.johnrocky.modelshelf.snippets.listen
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import io.github.johnrocky.modelshelf.snippets.look
 import io.github.johnrocky.modelshelf.snippets.talk
 import java.io.File
@@ -49,6 +52,7 @@ class ShelfDeviceCheck {
         checkSwitchBack()
         runBlocking { app.models.holder.trim() }
         checkSnippets(talkBackend, lookBackend)
+        checkListen()
     }
 
     /** Stop a turn, ask again, many times: `-e stop_cycles 25`. Skipped without the argument. */
@@ -289,6 +293,125 @@ class ShelfDeviceCheck {
                 }
             }
             text.toString().also(::assertSign)
+        }
+    }
+
+    /** -e fixtures DIR with at least one 16 kHz mono PCM16 speech WAV. A real bundled
+     * example also works when the argument is omitted. No permission or speaker needed. */
+    private fun checkListen() {
+        val wav = args.getString("fixtures")?.let { dir ->
+            File(dir).listFiles().orEmpty().filter { it.extension.equals("wav", true) }
+                .maxByOrNull { it.length() } ?: error("No speech WAV in $dir")
+        }
+        val clip = SpeechClip.read(wav?.readBytes() ?: app.assets.open("examples/speech.wav").use { it.readBytes() })
+        if (wav == null && clip.silent) {
+            Log.i(TAG, "RESULT step=listen skipped=placeholder supply=-e_fixtures_DIR")
+            return
+        }
+        check(!clip.silent)
+        val listening = app.controller.listening
+        fun waitFor(condition: (ListenState) -> Boolean) {
+            ui.waitUntil(180_000L) {
+                val state = listening.state.value
+                check(state.problem == null) { "Listen error: ${state.problem}" }
+                condition(state)
+            }
+        }
+        fun input(source: AudioSource) = scenario.onActivity { it.checkInput = source }
+        fun begin() {
+            click("listen_start", scroll = false)
+            waitFor { it.phase == ListenPhase.Listening }
+        }
+        fun live(): String {
+            waitFor { it.phase == ListenPhase.Listening && (it.settled + it.interim).isNotBlank() }
+            return listening.state.value.let { it.settled + it.interim }
+        }
+        // Keep the stream open past the first update, even with a very short example.
+        val continuous = AudioSource { flow { while (true) emitAll(clip.chunks()) } }
+        step("listen_open") {
+            click("back", scroll = false)
+            click("tab_shelf", scroll = false)
+            click("open_listen")
+            if (exists("listen_download")) {
+                click("listen_download", scroll = false)
+                click("confirm_download")
+            }
+            ui.waitUntil(30 * 60 * 1000L) {
+                check(!exists("error"))
+                exists("listen_start")
+            }
+        }
+        step("listen_code", "copy_kotlin") { click("code", scroll = false); await("copy_kotlin") }
+        ui.onNodeWithText("Close").performClick()
+        ui.waitUntil(10_000) { !exists("copy_kotlin") }
+        input(continuous)
+        step("listen_start") { begin() }
+        step("listen_live", "transcript") { live() }
+        step("listen_stop", "transcript") {
+            click("listen_stop", scroll = false)
+            waitFor { it.phase == ListenPhase.Finished }
+            listening.state.value.settled.also { check(it.isNotBlank()) }
+        }
+        step("listen_copy") { click("copy_transcript", scroll = false) }
+        step("listen_clear") {
+            click("clear_transcript", scroll = false)
+            check(!exists("transcript"))
+        }
+        step("listen_restart") { begin() }
+        val cancelled = step("listen_before_cancel", "transcript") { live() }
+        step("listen_cancel") {
+            click("back", scroll = false)
+            waitFor { it == ListenState() }
+        }
+        // Back alone keeps the prepared model in its slot. Probe it with known silence
+        // before changing tasks, so an intervening model unload cannot hide a leak.
+        input(SpeechClip(FloatArray(16_000)))
+        step("listen_after_cancel") {
+            click("open_listen")
+            check(!exists("transcript"))
+            begin()
+            ui.waitUntil(180_000L) {
+                val state = listening.state.value
+                check(state.problem == null && state.settled.isEmpty() && state.interim.isEmpty()) {
+                    "Unexpected text or error after cancelling '$cancelled': $state"
+                }
+                state.phase == ListenPhase.Finished
+            }
+            await("heard_nothing")
+            assertEquals(listOf("load"), operations(Task.Listen))
+        }
+        step("listen_to_talk", "timing_0") {
+            click("back", scroll = false)
+            click("open_talk")
+            click("new_chat", scroll = false)
+            question("What is 5 + 6? Answer briefly.")
+            tapAsk()
+            answer(Task.Talk, 0).also {
+                check(it.isNotBlank())
+                assertEquals(listOf("load", "close"), operations(Task.Listen))
+            }
+        }
+        input(clip)
+        val full = step("listen_back", "transcript") {
+            click("back", scroll = false)
+            click("open_listen")
+            begin()
+            waitFor { it.phase == ListenPhase.Finished }
+            assertEquals(listOf("load", "close", "load"), operations(Task.Listen))
+            listening.state.value.settled.also { check(it.isNotBlank()) }
+        }
+        runBlocking { app.models.holder.trim() }
+        step("listen_snippet") {
+            var result = ""
+            runBlocking {
+                withTimeout(180_000L) {
+                    listen(app, app.offers.getValue(Task.Listen).ref, clip.chunks()) {
+                        if (it.isLast) result = it.settled
+                    }
+                }
+            }
+            assertEquals(full, result)
+            result
         }
     }
 

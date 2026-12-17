@@ -1,6 +1,9 @@
 package io.github.johnrocky.modelshelf
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.compose.runtime.mutableStateOf
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Intent
@@ -98,6 +101,53 @@ class MainActivity : ComponentActivity() {
     private val shelf get() = application as ShelfApplication
     private var cameraFile: File? = null
 
+    internal var checkInput: AudioSource? = null
+    private val denied = mutableStateOf(false)
+    private var pendingStart = false
+    private var resumed = false
+
+    private val microphone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        denied.value = !granted
+        pendingStart = granted
+        startIfReady()
+    }
+
+    private fun startIfReady() {
+        if (!resumed || !pendingStart) return
+        pendingStart = false
+        val controller = shelf.controller
+        if (controller.page.value == Page.Listen && controller.storage(Task.Listen).value.onPhone &&
+            controller.sheet.value == null) {
+            controller.listening.start(checkInput ?: Microphone)
+        }
+    }
+
+    private fun hasMicrophonePermission() =
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun startListening() {
+        if (checkInput == null && !hasMicrophonePermission()) {
+            microphone.launch(Manifest.permission.RECORD_AUDIO)
+        } else {
+            pendingStart = true
+            startIfReady()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        if (hasMicrophonePermission()) denied.value = false
+        startIfReady()
+    }
+
+    override fun onPause() {
+        resumed = false
+        pendingStart = false
+        shelf.controller.listening.cancel()
+        super.onPause()
+    }
+
     private val pick = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let(::importPhoto)
     }
@@ -113,7 +163,7 @@ class MainActivity : ComponentActivity() {
         cameraFile = savedInstanceState?.getString("cameraFile")?.let(::File)
         configureDeviceCheck(intent)
         enableEdgeToEdge()
-        setContent { ShelfApp(shelf, ::pickPhoto, ::takePhoto) }
+        setContent { ShelfApp(shelf, ::pickPhoto, ::takePhoto, ::startListening, denied.value) }
     }
 
     override fun onNewIntent(intent: Intent) {

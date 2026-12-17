@@ -13,9 +13,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelAndJoin
 
-enum class Page { Wall, Shelf, Talk, Look;
+enum class Page { Wall, Shelf, Talk, Look, Listen;
     val task: Task? get() = when (this) {
         Talk -> Task.Talk
+        Listen -> Task.Listen
         Look -> Task.Look
         else -> null
     }
@@ -36,6 +37,7 @@ data class Storage(
 }
 
 class ShelfController(private val models: ShelfModels, private val scope: CoroutineScope) {
+    internal val listening = Listening(models.holder, scope)
     private val navigation = MutableStateFlow(Page.Wall)
     val page = navigation.asStateFlow()
     private var backPage = Page.Wall
@@ -70,6 +72,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     }
 
     fun open(page: Page) {
+        if (page != Page.Listen) listening.cancel()
         visit++
         overlay.value = null
         page.task?.let { task ->
@@ -89,7 +92,10 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
 
     fun back() = if (overlay.value != null) dismiss() else open(backPage)
     fun dismiss() { overlay.value = null }
-    fun show(kind: SheetKind, task: Task) { overlay.value = Sheet(kind, task) }
+    fun show(kind: SheetKind, task: Task) {
+        if (task == Task.Listen) listening.cancel()
+        overlay.value = Sheet(kind, task)
+    }
 
     fun draft(task: Task, text: String) = dialogues.getValue(task).draft(text)
     fun think(enabled: Boolean) = dialogues.getValue(Task.Talk).thinking(enabled)
@@ -155,6 +161,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
         val state = store.getValue(task)
         if (!state.value.onPhone || state.value.deleting) return
         stop(task)
+        if (task == Task.Listen) listening.clear()
         state.value = state.value.copy(deleting = true)
         scope.launch {
             try {
@@ -169,6 +176,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     }
 
     fun send(task: Task) {
+        require(task != Task.Listen)
         val dialogue = dialogues.getValue(task)
         val before = dialogue.state.value
         val prompt = before.draft.trim()
@@ -193,6 +201,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
                         }
                         try {
                             when (task) {
+                                Task.Listen -> error("Listen uses an audio source")
                                 Task.Talk -> streamTalk(session, prompt, before.thinkFirst, dialogue::chunk)
                                 Task.Look -> {
                                     val history = if (first) before.turns.filter { it.phase == TurnPhase.Answered && it.text.isNotBlank() }
@@ -217,7 +226,7 @@ class ShelfController(private val models: ShelfModels, private val scope: Corout
     }
 
     fun stop(task: Task) {
-        turns[task]?.cancel()
+        if (task == Task.Listen) listening.cancel() else turns[task]?.cancel()
     }
 
     fun trim() {
