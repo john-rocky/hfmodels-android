@@ -6,6 +6,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -20,7 +21,7 @@ class StreamingModelTest {
     private val calls = mutableListOf<String>()
     private var beforeRead: (Int) -> Unit = {}
     private var opens = 0
-    private fun model() = StreamingModel(info, { calls += "released" }) {
+    private fun model(windowMs: Int = inputWindowMs(JSONObject())) = StreamingModel(info, windowMs, { calls += "released" }) {
         val thread = Thread.currentThread()
         calls += "open${++opens}"
         object : Engine {
@@ -36,6 +37,24 @@ class StreamingModelTest {
                 calls += "close"
             }
         }
+    }
+
+    @Test fun sixSecondsStayTogetherOnlyWithTheLongerWindow() = runBlocking {
+        val audio = FloatArray(6 * 16_000) { 0.5f }
+        val longer = JSONObject().put("input_milliseconds", 8_000)
+        for ((config, expected) in listOf(JSONObject() to "24 36", longer to "60")) {
+            val model = model(inputWindowMs(config))
+            try {
+                assertEquals(expected, model.transcribe(audio))
+                assertEquals(expected, model.transcribe(flowOf(audio)).last().settled)
+            } finally {
+                model.closeAndJoin()
+            }
+        }
+    }
+
+    @Test fun invalidWindowFailsWithManifestError() = runBlocking {
+        expect(ErrorCode.MANIFEST_INVALID) { inputWindowMs(JSONObject().put("input_milliseconds", 0)) }
     }
 
     @Test fun draftsAreReplacedAndPhrasesStay() = runBlocking {

@@ -8,7 +8,7 @@ import org.json.JSONArray
 enum class Task(val title: String, val modelId: String, val modelName: String, val purpose: String) {
     Talk("Talk", "litert-community/LFM3-1.7B-LiteRT", "LFM3-1.7B", "Ask questions and work through ideas."),
     Look("Look", "litert-community/MiniCPM-V-4.7-1B", "MiniCPM-V-4.7-1B", "Read signs and answer questions about photos."),
-    Listen("Listen", "litert-community/parakeet-tdt-0.6b-v3", "Parakeet TDT 0.6B v3", "Turn speech into text as you talk."),
+    Listen("Listen", "mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT", "Parakeet TDT 0.6B v3 (8 s)", "Turn speech into text as you talk."),
     Speak("Read aloud", "litert-community/Kokoro-82M", "Kokoro-82M", "Hear your text in an English voice."),
 }
 

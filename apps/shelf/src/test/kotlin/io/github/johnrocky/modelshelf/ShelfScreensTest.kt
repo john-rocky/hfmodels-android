@@ -148,6 +148,7 @@ class ShelfScreensTest {
             assertTrue(function.lines().all { it.length <= 60 })
             assertTrue(snippet.contains("fromPretrained"))
             assertTrue(snippet.contains("closeAndJoin"))
+            if (task == Task.Listen) assertTrue(snippet.contains(task.modelId))
         }
     }
 
@@ -246,7 +247,9 @@ class ShelfScreensTest {
     @Test fun listenOfferAndExampleFollowThePackagedFiles() {
         val view = cases(base()).single { it.first == "listen-empty" }.second
         val offer = view.offers.getValue(Task.Listen)
-        assertEquals(614588752L, offer.bytes)
+        assertEquals("mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT", offer.ref.repoId)
+        assertEquals("8s_i8_stateful", offer.ref.variant)
+        assertEquals(615_493_136L, offer.bytes)
         assertTrue(offer.phones.isEmpty())
         assertEquals("CC BY 4.0", offer.licence)
         val clip = assets.open("examples/speech.wav").use { SpeechClip.read(it.readBytes()) }

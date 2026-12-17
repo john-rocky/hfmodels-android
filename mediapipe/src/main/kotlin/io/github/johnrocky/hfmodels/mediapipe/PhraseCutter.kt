@@ -4,11 +4,12 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * Cuts 16 kHz speech into phrases shorter than the model's 5 s window: at a pause, else at the quietest place.
- * AudioTranscriber 1.4.0 reads longer audio in windows 1.25 s apart and can repeat or change the words at each seam,
+ * Cuts 16 kHz speech at a pause or at the quietest place before the model's window ends.
+ * AudioTranscriber 1.4.0 reads longer audio in overlapping windows and can repeat or change words at each seam,
  * so every phrase is sent as a clip of its own.
  */
-internal class PhraseCutter {
+internal class PhraseCutter(windowMs: Int) {
+    private val longest = (windowMs - 200) / FRAME_MS // Keep 200 ms clear of the window limit.
     private var samples = FloatArray(RATE * 10)
     private var size = 0
     private val levels = ArrayList<Float>()
@@ -49,9 +50,9 @@ internal class PhraseCutter {
         val n = levels.size
         if (levels.all(::quiet)) return if (n > LEAD * 2) Cut(n - LEAD, false) else null
         if (n >= SHORTEST && (n - PAUSE until n).all { quiet(levels[it]) }) return Cut(n - PAUSE / 2, true)
-        if (n < LONGEST) return null
+        if (n < longest) return null
         // No pause in time. The level is summed over 100 ms so that one quiet frame inside a word does not win.
-        val frame = (LONGEST / 2 until n - 2).minBy { k -> (k - 2..k + 2).sumOf { levels[it].toDouble() } }
+        val frame = (longest / 2 until n - 2).minBy { k -> (k - 2..k + 2).sumOf { levels[it].toDouble() } }
         return Cut(frame, true)
     }
 
@@ -59,8 +60,8 @@ internal class PhraseCutter {
 
     companion object {
         const val RATE = 16_000
-        private const val FRAME = RATE / 50 // 20 ms
-        private const val LONGEST = 240 // 4.8 s
+        private const val FRAME_MS = 20
+        private const val FRAME = RATE * FRAME_MS / 1000
         private const val PAUSE = 30 // 600 ms
         private const val SHORTEST = 100 // 2 s
         private const val LEAD = 10 // 200 ms kept before speech

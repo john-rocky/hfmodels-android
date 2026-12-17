@@ -5,6 +5,7 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import io.github.johnrocky.hfmodels.*
 import io.github.johnrocky.hfmodels.speech.LiveTranscriber
+import org.json.JSONObject
 
 /** MediaPipe streaming and whole-clip speech recognition. */
 object LiveTranscribe : Task<LiveTranscriber> {
@@ -27,9 +28,10 @@ internal object MediaPipeHandler : Handler<LiveTranscriber> {
         val backend = plan.profile.components["inference"]
             ?: throw ModelException(ErrorCode.MANIFEST_INVALID, "Missing inference component")
         if (backend == BackendKind.NPU) throw ModelException(ErrorCode.UNSUPPORTED_CONFIGURATION, "Select CPU or GPU")
+        val windowMs = inputWindowMs(plan.variant.handlerConfig)
         onProgress(LoadEvent.Initializing(plan.profile.id))
         val info = modelInfo(local, host, backend)
-        return StreamingModel(info, host::onModelClosed) {
+        return StreamingModel(info, windowMs, host::onModelClosed) {
             if (!file.isFile) throw ModelException(ErrorCode.OFFLINE_CACHE_MISS, "Model file is missing")
             val base = BaseOptions.builder().setModelAssetPath(file.absolutePath)
                 .setDelegate(if (backend == BackendKind.CPU) Delegate.CPU else Delegate.GPU).build()
@@ -39,6 +41,12 @@ internal object MediaPipeHandler : Handler<LiveTranscriber> {
             MediaPipeEngine(AudioTranscriber.createFromOptions(context, options))
         }
     }
+}
+
+internal fun inputWindowMs(config: JSONObject): Int {
+    if (!config.has("input_milliseconds")) return 5_000
+    return config.optInt("input_milliseconds", 0).takeIf { it >= StreamingModel.DRAFT_MS }
+        ?: throw ModelException(ErrorCode.MANIFEST_INVALID, "handler_config.input_milliseconds must be at least ${StreamingModel.DRAFT_MS}")
 }
 
 private class MediaPipeEngine(private val task: AudioTranscriber) : Engine {

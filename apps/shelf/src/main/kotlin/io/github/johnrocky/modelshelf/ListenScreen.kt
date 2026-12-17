@@ -33,7 +33,7 @@ internal fun ListenScreen(view: ShelfView, actions: Actions) {
     when (state.phase) {
         ListenPhase.Ready -> {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("English, Spanish, French, German and 21 more European languages",
+                Text("English speech recognition on CPU",
                     style = MaterialTheme.typography.bodyLarge)
                 if (view.hasExample && !storage.downloading && !storage.deleting) {
                     Hairline()

@@ -16,7 +16,9 @@ import kotlinx.coroutines.withContext
 // snippet:start
 suspend fun listen(
     context: Context,
-    ref: ModelRef,
+    ref: ModelRef = ModelRef(
+        "mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT",
+    ),
     audio: Flow<FloatArray>,
     backend: BackendPolicy = Require(CPU),
     show: (LiveTranscript) -> Unit,

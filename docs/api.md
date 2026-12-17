@@ -269,8 +269,10 @@ data class DecisionTiming(stateMs: Double, questionMs: List<Double>, totalMs: Do
 ## Live transcription (module `hfmodels-mediapipe`)
 
 The optional module brings core and MediaPipe Tasks Audio (pin `mediapipeVersion` in
-`gradle.properties`). The bundled catalog selects the stateful INT8 Parakeet bundle,
-with CPU by default and GPU available through `BackendPolicy.Require(BackendKind.GPU)`.
+`gradle.properties`). The bundled catalog offers two stateful INT8 Parakeet models.
+Model Shelf uses the 8-second model below on CPU only. The 5-second model
+(`litert-community/parakeet-tdt-0.6b-v3`) defaults to CPU and also supports
+`BackendPolicy.Require(BackendKind.GPU)`.
 The task id is `transcribe`, handler `mediapipe.transcribe` ABI 1, runtime `mediapipe`.
 The SDK handles file download and SHA-256 checks. The caller supplies audio and handles
 microphone permission if needed.
@@ -285,7 +287,7 @@ import kotlinx.coroutines.flow.Flow
 
 // In a suspending function with models: HfModels, pcm: FloatArray and audio: Flow<FloatArray>
 val asr: LiveTranscriber = models.fromPretrained(
-    ModelRef("litert-community/parakeet-tdt-0.6b-v3"), LiveTranscribe
+    ModelRef("mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT"), LiveTranscribe
 )
 try {
     val recording: String = asr.transcribe(pcm)
@@ -297,13 +299,16 @@ try {
 }
 ```
 
-Both overloads take mono 16 kHz floats in [-1, 1]. The SDK cuts the audio at pauses, or
-at the quietest place when nobody pauses for 4.8 seconds, and reads each phrase as a clip
-of its own: MediaPipe 1.4.0 reads longer audio in overlapping 5-second windows, and on a
-90-second recording it repeated or changed words where they meet. Send consecutive chunks without
-overlap or padding. Replace the display on each update, joining `settled` and `interim`
-directly. Complete the input normally to flush and get one last update with an empty
-`interim`. Empty audio yields an empty string or a single empty final update.
+Both overloads take mono 16 kHz floats in [-1, 1]. The SDK reads the window from
+`handler_config.input_milliseconds` (8000 for the 8-second model, 5000 by default,
+600 minimum to allow one draft interval).
+It cuts at pauses. If speech continues for 7.8 seconds (4.8 for the 5-second model),
+it cuts at the quietest point in the second half of the phrase. Each phrase is read
+separately to avoid repeated or changed words where MediaPipe's windows overlap.
+Send consecutive chunks without overlap or padding. Replace the display on each update,
+joining `settled` and `interim` directly. Complete the input normally to flush and get
+one last update with an empty `interim`. Empty audio yields an empty string or a
+single empty final update.
 Cancelling collection discards the interrupted engine. The next call creates a fresh
 one. Concurrent calls fail with `MODEL_BUSY`. `close()` requests cancellation and
 `closeAndJoin()` waits for native work and release. Both may be repeated.

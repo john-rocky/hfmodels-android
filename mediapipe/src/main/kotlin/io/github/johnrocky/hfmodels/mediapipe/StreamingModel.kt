@@ -35,6 +35,7 @@ private class Recording {
 
 internal class StreamingModel(
     override val info: PreparedModelInfo,
+    private val windowMs: Int,
     private val released: (LiveTranscriber) -> Unit,
     private val create: () -> Engine,
 ) : LiveTranscriber {
@@ -76,7 +77,7 @@ internal class StreamingModel(
     }
 
     override suspend fun transcribe(pcm: FloatArray): String = exclusive {
-        val cutter = PhraseCutter()
+        val cutter = PhraseCutter(windowMs)
         val recording = Recording()
         for (phrase in cutter.addChecked(pcm)) recording.settle(read("phrase", phrase))
         cutter.open()?.let { recording.settle(read("tail", it)) }
@@ -85,9 +86,10 @@ internal class StreamingModel(
 
     override fun transcribe(audio: Flow<FloatArray>) = flow {
         exclusive {
-            val cutter = PhraseCutter()
+            val cutter = PhraseCutter(windowMs)
             val recording = Recording()
             var unread = 0
+            val maxWait = windowMs * (PhraseCutter.RATE / 1000L)
             var wait = DRAFT_EVERY
             audio.catch { error ->
                 if (error is CancellationException || error is ModelException) throw error
@@ -106,7 +108,7 @@ internal class StreamingModel(
                 val draft = read("draft", open)
                 // Drafts take at most half of the time, so that a slow phone keeps up with the speaker.
                 val took = (System.nanoTime() - start) / 1_000_000 * PhraseCutter.RATE / 1000
-                wait = (took * 2).coerceIn(DRAFT_EVERY.toLong(), PhraseCutter.RATE * 5L).toInt()
+                wait = (took * 2).coerceIn(DRAFT_EVERY.toLong(), maxWait).toInt()
                 emit(recording.show(draft))
             }
             cutter.open()?.let { recording.settle(read("tail", it)) }
@@ -181,8 +183,9 @@ internal class StreamingModel(
         withContext(NonCancellable) { closed.await() }
     }
 
-    private companion object {
-        /** New audio between two drafts of the open phrase: 600 ms. */
-        const val DRAFT_EVERY = PhraseCutter.RATE * 6 / 10
+    companion object {
+        /** Minimum new audio between drafts of the open phrase. */
+        const val DRAFT_MS = 600
+        private const val DRAFT_EVERY = PhraseCutter.RATE * DRAFT_MS / 1000
     }
 }

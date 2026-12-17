@@ -52,6 +52,20 @@ class BundledCatalogTest {
         assertTrue(c.find("litert-community/LFM2.5-VL-1.6B", "a2178688655510ef6c3043ce4bdfc2ce9a917689")!!.descriptor.variant("int4")!!.inputs.contains(InputKind.IMAGE))
     }
 
+    @Test fun eightSecondParakeetPinsTheCpuBundle() {
+        val catalog = Catalog.parse(asset.readText())
+        val entry = requireNotNull(catalog.defaultBinding("mlboydaisuke/parakeet-tdt-0.6b-v3-8s-LiteRT"))
+        assertEquals("4095b5d6f816902d9bbbbbe81570f345cf694e00", entry.modelCommit)
+        val variant = requireNotNull(entry.descriptor.variant(null))
+        assertEquals("8s_i8_stateful", variant.id)
+        assertEquals(8_000, variant.handlerConfig.getInt("input_milliseconds"))
+        assertEquals(listOf("cpu"), variant.profiles.map { it.id })
+        val file = variant.files.single()
+        assertEquals("parakeet_tdt_0.6b_v3_8s_i8_stateful.litertlm", file.path)
+        assertEquals(615_493_136L, file.bytes)
+        assertEquals("be062b8cfac20d6e13adde1cfa42f35e1144bcd1d4a333a8288428d2aad119ca", file.sha256)
+    }
+
     @Test fun miniCpmVisionVariantsUseThePinnedCatalogEntry() {
         val catalog = Catalog.parse(asset.readText())
         val miniCpm = requireNotNull(catalog.defaultBinding("litert-community/MiniCPM-V-4.7-1B"))
