@@ -37,6 +37,9 @@ data class DeviceFacts(val androidApi: Int, val abis: List<String>)
  * 4. [ErrorCode.MODEL_NOT_REGISTERED].
  * Exception: no revision, no saved binding, no repo-local descriptor on the branch head -> the
  * catalog's default binding for the id picks the model commit, and 2-3 run against that commit.
+ *
+ * A saved binding whose descriptor refuses the runtime this app links (the app was updated to a newer runtime) is
+ * resolved again from the branch when the network policy allows it. The binding itself changes only after that load.
  */
 internal class Resolver(
     private val hub: HfHub,
@@ -50,6 +53,23 @@ internal class Resolver(
     private val commitRe = Regex("^[0-9a-f]{40}$")
 
     fun <M : PreparedModel> inspect(ref: ModelRef, task: Task<M>, options: LoadOptions): ModelPlan<M> {
+        val saved = if (ref.revision == null) bindings.read(ref.repoId) else null
+        try {
+            return resolve(ref, task, options, saved)
+        } catch (refused: ModelException) {
+            val stale = saved != null && refused.code == ErrorCode.RUNTIME_VERSION_MISMATCH && options.descriptorJson == null
+            if (!stale || options.networkPolicy == NetworkPolicy.Offline) throw refused
+            log.i("${ref.repoId}: the saved commit ${saved!!.commit.take(8)} refuses this runtime; resolving the branch again")
+            try {
+                return resolve(ref, task, options, null)
+            } catch (e: ModelException) {
+                refused.addSuppressed(e)
+                throw refused
+            }
+        }
+    }
+
+    private fun <M : PreparedModel> resolve(ref: ModelRef, task: Task<M>, options: LoadOptions, saved: Bindings.Binding?): ModelPlan<M> {
         val offline = options.networkPolicy == NetworkPolicy.Offline
         val token = options.credentials?.tokenFor(ref.repoId)
 
@@ -58,7 +78,6 @@ internal class Resolver(
         var commit: String
         var repoInfo: io.github.johnrocky.hfmodels.hub.RepoInfo? = null
         val explicitCommit = ref.revision?.takeIf { commitRe.matches(it) }
-        val saved = if (ref.revision == null) bindings.read(ref.repoId) else null
         when {
             explicitCommit != null -> { commit = explicitCommit; bindingSource = BindingSource.EXPLICIT_REVISION }
             ref.revision != null -> {

@@ -37,8 +37,7 @@ From 0.3.1 a chat-only app's merged manifest has five permissions that 0.3.0 did
 `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
 and `ACCESS_NETWORK_STATE`. They come from LiteRT-LM's own dependencies (Google Play AI delivery and
 WorkManager), and apps with `hfmodels-litert` already had them. The SDK downloads from Hugging Face
-itself and uses only `ACCESS_NETWORK_STATE`, for `NetworkPolicy.Unmetered`. If nothing else in your
-app uses WorkManager or Play AI delivery, remove the rest in `AndroidManifest.xml`:
+itself and uses only `ACCESS_NETWORK_STATE`, for `NetworkPolicy.Unmetered`. If nothing else in your app uses WorkManager or Play AI delivery, you can remove the rest in `AndroidManifest.xml`. Leave out the line of any permission that your own code or another library needs, for example `FOREGROUND_SERVICE` for a service of your own. The `<provider>` block stops WorkManager from starting with the app.
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -144,14 +143,13 @@ also checks Stop and release in the app's process; its invocation is in [the exi
 That general-purpose check accepts a model id and resolves it at run time; use the pinned
 `ModelRef` above in it when comparing against this walkthrough.
 
-**Verification:** the [2026-09-08 raw device log](https://github.com/john-rocky/hfmodels-android/blob/6410dfc48c53d13364ab0b911f3d790e6ef8585b/litertlm/results/2026-09-08-pixel-8a-0.16.1-device-check.log)
+**Verification:** the [2026-09-08 raw device log](https://github.com/john-rocky/hfmodels-android/blob/v0.3.1/litertlm/results/2026-09-08-pixel-8a-0.16.1-device-check.log)
 records the HF download, SHA-256 check, `Ready` on GPU, the answer, Stop (`INVALID`) and
 release, all passing on the Pixel 8a above. It used release code `046da93` via the sample's
 project dependency; the published 0.1.1 sources and runtime/build settings match that code.
 The later release catalog adds verification records. These documentation changes reuse
 that run; they do not constitute another device run or an independent user's success.
-That run was at revision `f45d8d8`. On 2026-11-11 `ChatDeviceCheck` loaded this model at revision `8dde2fe`,
-the one pinned above, with LiteRT-LM 0.19.1 on a Pixel 11 Pro, and passed the same steps.
+That run was at revision `f45d8d8`. On 2026-11-11 `ChatDeviceCheck` loaded this model at revision `8dde2fe`, the one this page pinned for 0.3.0, with LiteRT-LM 0.19.1 on a Pixel 11 Pro, and passed the same steps.
 The function above was compiled verbatim in the existing sample against Maven Central
 0.1.1 on 2026-09-09; that compilation did not run the app or repeat native inference.
 The runtime reports GPU initialization but no per-operation execution report. This check

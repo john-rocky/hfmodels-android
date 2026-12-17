@@ -196,6 +196,32 @@ class ResolverTest {
         at('5', descriptorFor("org/model").replace("\"id\": \"litertlm.conversation\"", "\"id\": \"vision.yolox\"").replace("\"runtime\": \"litert_lm\"", "\"runtime\": \"litert\""), code = ErrorCode.HANDLER_NOT_INSTALLED)
     }
 
+    @Test fun aSavedCommitThatRefusesTheRuntimeIsResolvedAgainOnline() {
+        val old = "4".repeat(40)
+        val new = "6".repeat(40)
+        fun text(max: String?) = if (max == null) descriptorFor("org/model") else Fixtures.chat("org/model", fileSha = sha256Hex(weights), bytes = weights.size.toLong(), runtimeMax = max)
+        fun refused(options: LoadOptions) = try { resolver.inspect(ModelRef("org/model"), FakeChat, options); fail(); throw AssertionError() } catch (e: ModelException) { assertEquals(ErrorCode.RUNTIME_VERSION_MISMATCH, e.code); e }
+        hub.repo("org/model", old) { files["hfmodels.json"] = text("0.16.1").toByteArray(); files["model.litertlm"] = weights }
+        bindings.write(Bindings.Binding("org/model", old, "0".repeat(64), "org/model", old, "hfmodels.json", "now"))
+        // The branch has not moved: the same refusal.
+        refused(LoadOptions())
+        hub.repo("org/model", new) { files["hfmodels.json"] = text(null).toByteArray(); files["model.litertlm"] = weights }
+        // Offline: refused, with no request.
+        val n = hub.requests.size
+        refused(LoadOptions(networkPolicy = NetworkPolicy.Offline))
+        assertEquals(n, hub.requests.size)
+        // Online: the branch's commit, and the binding stays until that commit has loaded.
+        val plan = resolver.inspect(ModelRef("org/model"), FakeChat, LoadOptions())
+        assertEquals(new, plan.modelOrigin.commit)
+        assertEquals(BindingSource.RESOLVED_BRANCH, plan.bindingSource)
+        assertEquals(old, bindings.read("org/model")!!.commit)
+        // A pinned revision is never moved.
+        try { resolver.inspect(ModelRef("org/model", revision = old), FakeChat, LoadOptions()); fail() } catch (e: ModelException) { assertEquals(ErrorCode.RUNTIME_VERSION_MISMATCH, e.code) }
+        // The Hub cannot be read: the refusal is what the app sees, with the Hub's error attached.
+        hub.repos["org/model"]!!.status = 403
+        assertEquals(1, refused(LoadOptions()).suppressed.size)
+    }
+
     @Test fun profileSelectionFollowsThePolicy() {
         hub.repo("org/model", commit) { files["hfmodels.json"] = descriptorFor("org/model").toByteArray(); files["model.litertlm"] = weights }
         assertEquals("gpu", resolver.inspect(ModelRef("org/model"), FakeChat, LoadOptions(backendPolicy = BackendPolicy.Require(BackendKind.GPU))).profile.id)

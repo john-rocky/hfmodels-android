@@ -1,6 +1,6 @@
 # hfmodels for Android
 
-An Android library for LiteRT models on Hugging Face: give it a model id and get a model you can chat with on the phone, offline after one download. On a Galaxy S26 on 2026-09-21, a text classifier took a median of 54 ms per question on the GPU with LiteRT 2.2.0. This is an independent, third-party library, not affiliated with Google, Hugging Face or the model publishers.
+An Android library for LiteRT models on Hugging Face: give it a model id and get a model you can chat with on the phone, offline after one download. This is an independent, third-party library, not affiliated with Google, Hugging Face or the model publishers.
 
 | Speech to speech, offline | Questions about a picture | Sorting a chat |
 |:---:|:---:|:---:|
@@ -25,7 +25,7 @@ withContext(NonCancellable) { chat.closeAndJoin() }
 
 The SDK runs on LiteRT-LM, Google's on-device runtime. It downloads the model at a fixed commit, resumes a broken download and checks each file's sha256. Then it picks a backend the device can run. Cancelling the stream stops the model, and `closeAndJoin()` waits for the native side to finish.
 
-The current release is 0.3.1, and the API may still change before 1.0. I verified chat on a Pixel 8a while building 0.1.0 and 0.1.1, typed decisions on a Galaxy S26 while building 0.1.2 and 0.2.0, and voice on the same phone while building 0.2.0. With 0.3.1's runtime, LiteRT-LM 0.20.1, I ran chat and photo questions on a Pixel 8a and a Pixel 11 Pro, and the voice loop on a Galaxy S26 and a Pixel 11 Pro ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
+The current release is 0.3.1, and the API may still change before 1.0. With its runtime, LiteRT-LM 0.20.1, I ran chat and photo questions on a Pixel 8a and a Pixel 11 Pro. I ran the voice loop on a Galaxy S26 and a Pixel 11 Pro with recorded commands and stand-ins for the phone's clock and calendar; the Pixel 11 Pro got 7 and 8 of the 10 commands right in two runs. The text classification samples ran on the Pixel 8a's GPU and the Pixel 11 Pro's CPU ([tested-runtime-matrix.json](tested-runtime-matrix.json)).
 
 ## Add it
 
@@ -46,13 +46,13 @@ dependencies { implementation("io.github.john-rocky.hfmodels:hfmodels-litertlm:0
 
 From 0.3.0 your app also needs Kotlin 2.3.0 or newer. Android Gradle Plugin 9.3.1 has Kotlin 2.2.10 built in, which is too old. With that plugin, put `classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21")` in the root buildscript.
 
-From 0.3.1 LiteRT-LM adds five permissions to your app's manifest, among them two for foreground services. [The walkthrough](docs/getting-started.md#permissions-that-come-with-litert-lm-0201) lists them and shows how to remove the ones you don't need.
+From 0.3.1 a chat-only app gets five more permissions from LiteRT-LM's dependencies, two of them for foreground services. Apps with `hfmodels-litert` already had them. [The walkthrough](docs/getting-started.md#permissions-that-come-with-litert-lm-0201) lists them and shows how to remove the ones you don't need.
 
 The first example downloads Gemma 4, which is 2.6 GB. [The walkthrough](docs/getting-started.md) starts with the smaller [LFM2.5-1.2B-Instruct](https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct), a 736 MB download, and ends with what to check if the first reply fails.
 
 ## Models
 
-The SDK can load a model if its repo has an `hfmodels.json` file or its own catalog lists it. These are good first picks, and all four ran on a Pixel 8a with LiteRT-LM 0.16.1 and on a Pixel 11 Pro with LiteRT-LM 0.20.1:
+The SDK can load a model if its repo has an `hfmodels.json` file or its own catalog lists it. These are good first picks. With LiteRT-LM 0.20.1 the first three ran on a Pixel 8a and Gemma 4 on a Pixel 11 Pro:
 
 | Model id | Download | Input | Ran on |
 |---|---|---|---|
@@ -109,7 +109,7 @@ On a Galaxy S26 in airplane mode, with LiteRT-LM 0.16.1, the first sound came 2.
 
 ## Samples
 
-Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Find in photo, Page Reader and Nemotron Parse also come as APKs on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
+Each sample installs from a clone with Gradle, for example `./gradlew :samples:voice:installDebug`. Add `-PlitertlmVersion=0.19.1` for Translation. Find in photo, Page Reader and Nemotron Parse also come as APKs on the [Releases](https://github.com/john-rocky/hfmodels-android/releases) page.
 
 | To try | Open | What it does |
 |---|---|---|
