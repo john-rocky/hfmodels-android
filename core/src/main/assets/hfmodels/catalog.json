@@ -1863,7 +1863,25 @@
                 "fallback_profiles": [
                   "cpu"
                 ],
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  }
+                ]
               },
               {
                 "id": "cpu",
@@ -1884,7 +1902,25 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  }
+                ]
               }
             ],
             "handler_config": {
@@ -1944,7 +1980,25 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  }
+                ]
               }
             ],
             "handler_config": {
@@ -2004,7 +2058,25 @@
                   ]
                 },
                 "fallback_profiles": [],
-                "default_selectable": true
+                "default_selectable": true,
+                "verification": [
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 11 Pro",
+                    "os_build": "CP4A.261205.008.B2",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  },
+                  {
+                    "level": "MAINTAINER_TESTED",
+                    "device": "Pixel 8a",
+                    "os_build": "CP1A.260505.005",
+                    "runtime": "litert_lm 0.20.1",
+                    "result": "PASS",
+                    "date": "2026-12-17"
+                  }
+                ]
               }
             ],
             "handler_config": {
