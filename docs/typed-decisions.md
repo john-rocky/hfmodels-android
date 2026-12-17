@@ -97,4 +97,6 @@ The SDK's three sequences total 437 tokens, the expected file's `usage.input_tok
 | Pixel 8a (Tensor G3) | 3/3, max Δp 0.0035; 386.0 and 384.9 ms | 3/3, max Δp 0.0035; 405.2, 428.9 and 410.0 ms |
 | Pixel 11 Pro (Tensor G6) | 3/3, max Δp 0.0028; 288.3 and 281.7 ms | `INITIALIZATION_FAILED` in three of three loads (the OpenCL program does not build) |
 
+On 2026-12-17 `samples/decide`, `samples/finder` and `samples/promises`, which have no LiteRT-LM and so run on LiteRT 2.2.0, failed the same way on the Pixel 11 Pro's GPU. `Require(CPU)` passed the device check of all three there, and with `Auto` finder and promises fell back to the CPU and passed. On the Pixel 8a all three passed on the GPU.
+
 LiteRT 2.4.1 ships its GPU library in the separate `litert-gpu` artifact. An app that uses the GPU and raises `litert` to 2.4.1 without LiteRT-LM adds `com.google.ai.edge.litert:litert-gpu:2.4.1` as a dependency. Without it, `Require(GPU)` failed with `INITIALIZATION_FAILED` on both phones; `Auto` fell back to the CPU and gave the same three answers. `ModelInfo.runtimeVersion` still reports the LiteRT version the SDK was built with (2.2.0), not the resolved one.
