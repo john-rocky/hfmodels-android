@@ -52,7 +52,7 @@ mavenPublishing {
         description.set("hfmodels adapter for Google's LiteRT-LM runtime: ChatModel / ChatSession with a managed streaming bridge, cancel and release")
         url.set("https://github.com/john-rocky/hfmodels-android")
         licenses { license { name.set("Apache-2.0"); url.set("https://www.apache.org/licenses/LICENSE-2.0.txt") } }
-        developers { developer { id.set("john-rocky"); name.set("Daisuke Majima"); url.set("https://github.com/john-rocky") } }
+        developers { developer { id.set("john-rocky"); name.set("john-rocky"); url.set("https://github.com/john-rocky") } }
         scm {
             url.set("https://github.com/john-rocky/hfmodels-android")
             connection.set("scm:git:https://github.com/john-rocky/hfmodels-android.git")

@@ -51,7 +51,7 @@ mavenPublishing {
         description.set("hfmodels voice loop: endpointing over microphone audio, the transcript to a LiteRT-LM chat model with tool calls, the phone's tools (the time, alarms and timers in the Clock app, events in the app's own calendar) and the answer spoken sentence by sentence by the LiteRT speaker and played")
         url.set("https://github.com/john-rocky/hfmodels-android")
         licenses { license { name.set("Apache-2.0"); url.set("https://www.apache.org/licenses/LICENSE-2.0.txt") } }
-        developers { developer { id.set("john-rocky"); name.set("Daisuke Majima"); url.set("https://github.com/john-rocky") } }
+        developers { developer { id.set("john-rocky"); name.set("john-rocky"); url.set("https://github.com/john-rocky") } }
         scm {
             url.set("https://github.com/john-rocky/hfmodels-android")
             connection.set("scm:git:https://github.com/john-rocky/hfmodels-android.git")
