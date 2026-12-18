@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(dexter LANGUAGES CXX)
+add_library(dexter SHARED dexter_jni.cc)
+target_compile_features(dexter PRIVATE cxx_std_17)
+target_link_libraries(dexter PRIVATE dl)

@@ -1,0 +1,3 @@
+# raw test fixtures (pixels and floats), not text
+*.rgb binary
+*.f32 binary

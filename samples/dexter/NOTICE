@@ -1,0 +1,21 @@
+Dexter Android sample, licensed under Apache-2.0.
+
+The application downloads five files from
+https://huggingface.co/mlboydaisuke/Dexter-1-0.8B-LiteRT at commit
+04bca04c2b948153e6475ff8067accd8d26ba7ad : backbone.tflite,
+vision_frame.tflite, vision_fovea.tflite, tables.safetensors and
+processor/tokenizer.json. The three model graphs backbone.tflite,
+vision_frame.tflite and vision_fovea.tflite were converted from Steelman Labs'
+Dexter-1-0.8B,
+https://huggingface.co/SteelmanLabs/Dexter-1-0.8B/tree/145b45ae6225c1623f0da38c93705b7cb0a6a4c6 .
+The file tables.safetensors holds tables from that conversion, and
+processor/tokenizer.json was copied unchanged from the same revision. These
+files are distributed under the Apache License, Version 2.0 (Apache-2.0).
+
+The application includes the LiteRT 2.4.2 runtime and GPU accelerator
+(com.google.ai.edge.litert:litert and com.google.ai.edge.litert:litert-gpu),
+distributed under Apache-2.0.
+
+The two example screenshots, apply.png and update.png, are copied unchanged
+from examples/ of mlboydaisuke/Dexter-1-0.8B-LiteRT at commit
+04bca04c2b948153e6475ff8067accd8d26ba7ad, under Apache-2.0.

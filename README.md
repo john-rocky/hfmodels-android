@@ -120,6 +120,7 @@ Each sample installs from a clone with Gradle, for example `./gradlew :samples:v
 | Find in photo | [`samples/look`](samples/look#find-in-photo) | Type what you need and a model boxes it in the photo |
 | Page Reader | [`samples/unlimited-ocr`](samples/unlimited-ocr) | Reads a photo of a page with Unlimited-OCR-2 and shows the text and boxes as they arrive. Its own Gradle project; you copy the model over USB |
 | Nemotron Parse | [`samples/nemotron-parse`](samples/nemotron-parse) | Turns a photo of a page into titles, text and tables in reading order with NVIDIA Nemotron Parse 2.0, on the CPU. Its own Gradle project; the app downloads the model |
+| Dexter | [`samples/dexter`](samples/dexter) | Predicts the next mouse step on a bundled desktop screenshot with Dexter-1-0.8B, on the GPU, and draws a ring at the point; it clicks nothing. Its own Gradle project; the app downloads the model |
 | Photo search | [`samples/eg2search`](samples/eg2search) | Say what is in a photo and find it in your album |
 | Sorting a chat | [`samples/promises`](samples/promises) | Sorts a conversation into promises, requests and plans |
 | Classify text | [`samples/decide`](samples/decide) | Four demo screens that show how long each decision took |
