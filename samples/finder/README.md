@@ -27,7 +27,7 @@ val questions = linkedMapOf(
 model.decide(sentence, questions)   // one call, one forward per question
 ```
 
-These are the questions of the sieve that picked this feature, word for word: the unit test compares them with the sieve's file (`src/test/resources/questions_v1.json`). The `gliner2_decide` family asks each question in its own forward, as one gliner2 task with the instructions as its prompt and the descriptions as its labels. The descriptions are what the model reads; the keys come back.
+These are the questions this feature was picked with, word for word: the unit test compares them with `src/test/resources/questions_v1.json`. The `gliner2_decide` family asks each question in its own forward, as one gliner2 task with the instructions as its prompt and the descriptions as its labels. The descriptions are what the model reads; the keys come back.
 
 A choice's answer is its key. The spice answer is the level with the highest probability (levels 0 to 3 are `any`, `mild`, `medium`, `hot`), not the score's expected level: level 0 means "not mentioned", so an average across the levels is not a level. No threshold is applied. The most likely key is the filter.
 
@@ -45,7 +45,7 @@ The recipes are `src/main/assets/recipes.json`: 60 made-up entries under common 
 
 ## How well the questions work
 
-Before this app was written, the five questions were scored on 40 made-up requests with hand-written answers, 200 answers in all (the typed-decisions sieve; the requests and answers are `src/androidTest/assets/f1_filter.jsonl`). GLiNER2.5-Decide `s128_wfp16` on a Mac (the model card's Python host, LiteRT 2.1.6 on the CPU, 2026-10-04) gave the hand-written answer on 191 of the 200. On 31 of the 40 requests all five answers were right. Of the 123 answers that should have stayed unset, 4 set a filter. The Mac host's answers and probabilities are `src/androidTest/assets/gliner_f1_v1.jsonl`.
+Before this app was written, the five questions were scored on 40 made-up requests with hand-written answers, 200 answers in all (the requests and answers are `src/androidTest/assets/f1_filter.jsonl`). GLiNER2.5-Decide `s128_wfp16` on a Mac (the model card's Python host, LiteRT 2.1.6 on the CPU, 2026-10-04) gave the hand-written answer on 191 of the 200. On 31 of the 40 requests all five answers were right. Of the 123 answers that should have stayed unset, 4 set a filter. The Mac host's answers and probabilities are `src/androidTest/assets/gliner_f1_v1.jsonl`.
 
 The nine misses, by kind:
 
@@ -89,7 +89,7 @@ At the end (DONE) it writes `finder-result-<epoch s>.json` to the app's external
 
 ## Device check
 
-`src/androidTest/kotlin/io/github/johnrocky/hfmodels/check/FinderDeviceCheck.kt` runs on the connected phone, in the app's process. It loads the model and asks the 40 requests of the sieve through the app's own code (`Finder.ask`). Each of the 200 answers is compared with the hand-written answer and with the Mac host's. Then it checks that the recording's two sentences and the three under Try set the expected filters and leave 2 to 5 recipes, and that release returns.
+`src/androidTest/kotlin/io/github/johnrocky/hfmodels/check/FinderDeviceCheck.kt` runs on the connected phone, in the app's process. It loads the model and asks the 40 made-up requests through the app's own code (`Finder.ask`). Each of the 200 answers is compared with the hand-written answer and with the Mac host's. Then it checks that the recording's two sentences and the three under Try set the expected filters and leave 2 to 5 recipes, and that release returns.
 
 ```sh
 ./gradlew :samples:finder:assembleDebug :samples:finder:assembleDebugAndroidTest
@@ -118,7 +118,7 @@ If the NPU load fails with one of the codes in `DecisionModels.BACKEND_ERRORS`, 
 
 Galaxy S26 SM-S942Q (SM8850), Android 16 BP4A.251205.006.S942QOPS1AZH9, LiteRT 2.2.0, SDK 0.1.3-SNAPSHOT, Qualcomm's runtime from `tools/fetch_npu_libs.sh` (QAIRT 2.47.0.260601, Hexagon v81). The id was bound to f6f6e9c9 and the files were pushed and imported by the SDK. The phone came warm from another job (thermal status 2, skin 41.0 °C): the device checks started at status 1, the recordings at status 0.
 
-The device checks, offline, on the 40 requests of the sieve (200 answers):
+The device checks, offline, on the 40 made-up requests (200 answers):
 
 | backend | answers equal to the Mac host's | hand-written answers matched | requests with all five right | filters set that should not be | ms per request (five questions), median / p90 | ms per question, median / p90 | thermal status |
 |---|---|---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Numbers from one phone on one night, the model loaded and warm; not a benchmark.
 
 ## Limits
 
-- English only: the descriptor declares `en`, and the sieve was English.
+- English only: the descriptor declares `en`, and the 40 requests were English.
 - A sentence shares the 128-token window with one question at a time. The questions take 23 to 32 tokens, so a sentence of more than 96 tokens is refused, never cut, and the line asks for a shorter one. The recording's first sentence takes 12.
 - Each sentence sets all five filters from scratch: the next sentence does not add to the last one, and it replaces what the menus set.
 - The recipes are made up to show the filters. The list is not a recipe database.

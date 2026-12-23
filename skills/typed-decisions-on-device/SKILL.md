@@ -52,7 +52,7 @@ One Galaxy S26 (SM-S942Q, Android 16, LiteRT 2.2.0), one run per cell, warm, the
 | `julia` | multilingual; 2 to 20 options | `s512_fp32`: 114.0 ms GPU FP32 (2026-09-30) | GPU FP32 or CPU only; a long state is cut at the end |
 | `laya` | multilingual and English variants, calibrated per question type, an NPU profile | `ml_s256_fp32`: 53.8 ms GPU FP32 (2026-09-21); `ml_s256_wfp16`: 32.6 ms NPU (2026-09-29) | its float16-weight variants run on the CPU or the NPU, not the GPU; a long state is cut at the end |
 
-The chat question is the one in the request above, asked of 30 labelled chat sentences in a sieve on 2026-10-03; in all eight device runs of the first three families the phone gave the answers of the card's Python host on a Mac.
+The chat question is the one in the request above, asked of 30 labelled chat sentences on 2026-10-03; in all eight device runs of the first three families the phone gave the answers of the card's Python host on a Mac.
 
 ## Write the question so the answer is in the text
 
@@ -100,5 +100,5 @@ For step 2, `samples/finder` is an example: its README has the scores.
 - fp16 changes the answers. The GPU's default precision computes in fp16; each of these cards measured that it changes answers, and on Open-Decision it can make the outputs non-finite. Ask for FP32 explicitly. The NPU computes in fp16 as well.
 - Not every family cuts a long state. GLiNER2.5-Decide and GLiClass-Edge refuse a request longer than the window; split a long text into sentences first. Open-Decision keeps the state's first 256 tokens; laya and julia cut the state at the end and report it.
 - On the label families the description is the string. GLiNER2.5-Decide and GLiClass-Edge score the description (Open-Decision reads it as the option text); the key is only the answer's id, and a key without a description is a different question.
-- Legitimate messages can look like the pattern. A guard question about money, codes, passwords or login links also fires on genuine one-time-code and failed-payment notifications: in the 2026-10-03 sieve on a Mac, models called genuine one-time-code notifications suspicious. Give the legitimate case its own option and count false positives on real legitimate messages before shipping.
+- Legitimate messages can look like the pattern. A guard question about money, codes, passwords or login links also fires on genuine one-time-code and failed-payment notifications: in the 2026-10-03 test on a Mac, models called genuine one-time-code notifications suspicious. Give the legitimate case its own option and count false positives on real legitimate messages before shipping.
 - On Open-Decision every question of one call reports the same milliseconds: they shared one forward.

@@ -18,7 +18,7 @@ Question.Choice("What is this sentence?", linkedMapOf(
 model.decide(sentence, mapOf("q" to question))   // one forward per sentence
 ```
 
-This is question B of the sieve that picked the model: on its 30 labelled chat sentences GLiNER2.5-Decide answered 27 as labelled, more than any other decision model tried (the card's Python host on a Mac, 2026-10-03; the Galaxy S26 gave the same 27, `correct_device=27/30` in `litert/results/2026-10-03-1653-galaxy-s26-litert2.2.0-decide-gliner-s128_wfp16-gpu.log`). The `gliner2_decide` family turns the question into one gliner2 task with the instructions as its prompt and the descriptions as its labels, so the descriptions are what the model reads. The model gets the sentence alone; the sender is only shown.
+The model was picked with this question: on 30 labelled chat sentences GLiNER2.5-Decide answered 27 as labelled, more than any other decision model tried (the card's Python host on a Mac, 2026-10-03; the Galaxy S26 gave the same 27, `correct_device=27/30` in `litert/results/2026-10-03-1653-galaxy-s26-litert2.2.0-decide-gliner-s128_wfp16-gpu.log`). The `gliner2_decide` family turns the question into one gliner2 task with the instructions as its prompt and the descriptions as its labels, so the descriptions are what the model reads. The model gets the sentence alone; the sender is only shown.
 
 ## How a conversation is cut
 
@@ -48,7 +48,7 @@ adb shell screenrecord --time-limit 30 /sdcard/promises-take1.mp4     # once the
 
 The scripted start shows the screen over the lock screen with the display on (a phone asleep behind a secure lock keeps a started app in the background), waits for the model, shows the question for `delay` seconds, sorts the Sample conversation, and at DONE writes `promises-result-<epoch s>.json` to the app's external files dir: the count, the bundles, every sentence's answer, probabilities and milliseconds, the median and p90, the thermal status before and after, the device and its build. The same numbers go to logcat under tag `promises`, followed by `TAP x=… y=…`, the screen position of the first Plans row's Add, for `adb shell input tap` as the recording's last step. A normal start does none of that. `--es backend npu`, `gpu` or `cpu` on the start that creates the screen fixes the backend (NPU, below).
 
-The Sample is 16 sentences of the sieve's chat fixture (`SampleChat.kt`), word for word, in the order of a chat between `You` and `Them`: 4 promises, 4 requests, 3 plans, 5 that need nothing. They were chosen, not drawn, from the 27 of the 30 that the Mac host answered as labelled; the other three are left out (b03 and b07, promises answered as a plan and as a request, and b24, a vague maybe answered as a plan). The promises are given to the owner and the requests to the other side, so the bundle titles read right, and the conversation opens with a request and ends with a plan, the two sentences the card shows when a phone sorts all 16 within its 1.2 s.
+The Sample is 16 of those chat sentences (`SampleChat.kt`), word for word, in the order of a chat between `You` and `Them`: 4 promises, 4 requests, 3 plans, 5 that need nothing. They were chosen, not drawn, from the 27 of the 30 that the Mac host answered as labelled; the other three are left out (two promises, answered as a plan and as a request, and a vague maybe answered as a plan). The promises are given to the owner and the requests to the other side, so the bundle titles read right, and the conversation opens with a request and ends with a plan, the two sentences the card shows when a phone sorts all 16 within its 1.2 s.
 
 ## Device check
 
@@ -118,8 +118,8 @@ A device check at 18:19 the same day (the 519722c build, network allowed) loaded
 
 ## Limits
 
-- English: the descriptor declares `en`, and the sieve was English. Other languages were not measured.
-- One sentence and the question share the 128-token window: the question takes 57 of them (the sieve's sentences took 64 to 75 with it). A longer sentence is shown with a `too long` chip and stays out of the bundles; it is never cut.
+- English: the descriptor declares `en`, and the 30 labelled sentences were English. Other languages were not measured.
+- One sentence and the question share the 128-token window: the question takes 57 of them (the 30 labelled sentences took 64 to 75 with it). A longer sentence is shown with a `too long` chip and stays out of the bundles; it is never cut.
 - No speaker separation. The bundle titles are written for the common case, the owner's promises and the other side's requests, but the model only sees the sentence: a promise from the other side lands under You promised, and a request the owner made lands under They asked you.
 - Dates and times come from the rules above, not from the model.
 - The sender rule is a pattern, not a parser: a name of four words or more stays in the sentence, so does a time stamp without brackets (a WhatsApp export's `10/3/26, 5:01 PM - Name: ...`), and a `Note:` or `Re:` at the start of a line is taken for a sender.
