@@ -1,5 +1,5 @@
 # hfmodels A0 coexist probe  date=2026-09-07T03:04:04Z serial=<serial> cfg=nokeep props=none
-# device=Pixel 8a build=CP1A.260505.005 android=16 thermal=Thermal Status: 0
+# device=Pixel 8a build=CP1A.260505.005 android=16
 # apk bytes=32164499 sha256=ff2a5dc9ba7aa50f430bb9e10322dd90e3c5c3b945c5187e3d91d06997af1865 git=n/a
 # so=lib/arm64-v8a/libLiteRt.so lib/arm64-v8a/libLiteRtClGlAccelerator.so lib/arm64-v8a/liblitert_jni.so lib/arm64-v8a/liblitertlm_jni.so 
 --------- beginning of crash

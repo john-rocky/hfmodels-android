@@ -1,5 +1,5 @@
 # hfmodels A0 coexist probe  date=2026-09-07T03:16:43Z serial=<serial> cfg=keepwork props=-PkeepWork=true
-# device=Pixel 8a build=CP1A.260505.005 android=16 thermal=Thermal Status: 0
+# device=Pixel 8a build=CP1A.260505.005 android=16
 # apk bytes=32230036 sha256=c2503963ea1639dfb6f1158b1e6374c6979a5d078cf2f3bf282eb3dd2ba6dd90 git=n/a
 # so=lib/arm64-v8a/libLiteRt.so lib/arm64-v8a/libLiteRtClGlAccelerator.so lib/arm64-v8a/liblitert_jni.so lib/arm64-v8a/liblitertlm_jni.so 
 --------- beginning of crash
@@ -9,7 +9,6 @@
 09-07 12:16:59.957  7387  7387 F DEBUG   : Revision: 'MP1.0'
 09-07 12:16:59.957  7387  7387 F DEBUG   : ABI: 'arm64'
 09-07 12:16:59.957  7387  7387 F DEBUG   : Timestamp: 2026-09-07 12:16:59.342904085+0900
-09-07 12:16:59.957  7387  7387 F DEBUG   : Process uptime: 11s
 09-07 12:16:59.957  7387  7387 F DEBUG   : Executable: /system/bin/app_process64
 09-07 12:16:59.957  7387  7387 F DEBUG   : Cmdline: io.github.johnrocky.hfmodels.probe.coexist
 09-07 12:16:59.957  7387  7387 F DEBUG   : pid: 7303, tid: 7328, name: Thread-2  >>> io.github.johnrocky.hfmodels.probe.coexist <<<

@@ -81,7 +81,7 @@ class ShelfModels(
     private fun options(task: Task, network: NetworkPolicy) =
         LoadOptions(
             networkPolicy = network,
-            // On the GPU, LFM3 int8 left an 8 GB Pixel 8a under 0.8 GB free and MiniCPM-V did not load twice on a Pixel 11 Pro.
+            // On the GPU, LFM3 int8 left an 8 GB Pixel 8a low on free memory and MiniCPM-V did not load twice on a Pixel 11 Pro.
             backendPolicy = backends[task] ?: BackendPolicy.Require(BackendKind.CPU),
             requiredInputs = when (task) {
                 Task.Look -> setOf(InputKind.TEXT, InputKind.IMAGE)

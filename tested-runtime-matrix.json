@@ -261,9 +261,9 @@
       "kotlinx_coroutines": "1.11.0",
       "model": "litert-community/Qwen2.5-1.5B-Instruct q8 (faa60663…) via /data/local/tmp; litert-community/yolox-nano-litert@50af9253 yolox_nano.tflite",
       "checks": {
-        "litertlm_cpu": "PASS (load 7595 ms, 11 decode tokens, one-shot)",
+        "litertlm_cpu": "PASS (11 decode tokens, one-shot)",
         "litert_gpu_yolox": "PASS (3 detections)",
-        "litertlm_gpu": "PASS (first load 48892 ms = OpenCL kernel build, LITERT_CL delegate on 1359/1359 decode + 1409/1409 prefill nodes)",
+        "litertlm_gpu": "PASS (OpenCL kernel build on first load, LITERT_CL delegate on 1359/1359 decode + 1409/1409 prefill nodes)",
         "litert_cpu_yolox": "PASS",
         "both_open_gpu": "PASS (LiteRT-LM GPU engine and CompiledModel GPU open at once, used alternately)",
         "litertlm_stream_cpu": "PASS (10 chunks)"
@@ -284,7 +284,7 @@
       "checks": {
         "litertlm_cpu": "PASS",
         "litert_gpu_yolox": "PASS",
-        "litertlm_gpu": "PASS (load 4628 ms with a warm cache)",
+        "litertlm_gpu": "PASS (warm cache)",
         "litert_cpu_yolox": "PASS",
         "both_open_gpu": "PASS",
         "litertlm_stream_cpu": "PASS"
@@ -304,9 +304,9 @@
       "kotlinx_coroutines": "1.11.0",
       "model": "litert-community/Qwen2.5-1.5B-Instruct q8 (c4a9b728…) via /data/local/tmp; litert-community/yolox-nano-litert@50af9253 yolox_nano.tflite",
       "checks": {
-        "litertlm_cpu": "PASS (load 8992 ms, 11 decode tokens, one-shot)",
+        "litertlm_cpu": "PASS (11 decode tokens, one-shot)",
         "litert_gpu_yolox": "PASS (1 detection)",
-        "litertlm_gpu": "PASS (first load 142060 ms)",
+        "litertlm_gpu": "PASS (first load)",
         "litert_cpu_yolox": "PASS",
         "both_open_gpu": "PASS",
         "litertlm_stream_cpu": "PASS (10 chunks)"
@@ -349,7 +349,7 @@
       "date": "2026-12-16",
       "harness": "the catalog gate (litertlm/src/androidTest CatalogGateTest), debug APKs",
       "litertlm_android": "0.20.1",
-      "catalog_gate": "24 of 26 variants and profiles answered; Qwen3.5-0.8B int8 gpu failed, Qwen3.5-0.8B vl_int8 gpu was stopped by the harness (free memory under 0.8 GB): verification/2026-12-16-pixel8a-CP1A.260505.005.json",
+      "catalog_gate": "24 of 26 variants and profiles answered; Qwen3.5-0.8B int8 gpu failed, Qwen3.5-0.8B vl_int8 gpu was stopped by the test (low free memory): verification/2026-12-16-pixel8a-CP1A.260505.005.json",
       "sdk_checks": {
         "ChatDeviceCheck": "PASS on GPU and CPU (litert-community/LFM3-1.7B-LiteRT mixed_int4_ekv4096)",
         "samples_look": "CPU PASS with MiniCPM-V-4.7-1B vl_int8vis"
@@ -371,7 +371,7 @@
       "date": "2026-12-16",
       "harness": "the catalog gate (litertlm/src/androidTest CatalogGateTest), debug APKs",
       "litertlm_android": "0.20.1",
-      "catalog_gate": "26 of 27 variants and profiles answered, then 5 of 5 of LFM3-1.7B-LiteRT; Falcon-H1-1.5B-Instruct gpu was stopped by the harness (free memory under 1.5 GB): verification/2026-12-16-pixel11pro-CP4A.261205.008.B2.json",
+      "catalog_gate": "26 of 27 variants and profiles answered, then 5 of 5 of LFM3-1.7B-LiteRT; Falcon-H1-1.5B-Instruct gpu was stopped by the test (low free memory): verification/2026-12-16-pixel11pro-CP4A.261205.008.B2.json",
       "sdk_checks": {
         "ChatDeviceCheck": "PASS on GPU and CPU (litert-community/LFM3-1.7B-LiteRT mixed_int4_ekv4096)",
         "samples_look": "CPU PASS with MiniCPM-V-4.7-1B vl_int8vis and vl_int8; vl_int8 on gpu and gpu_vision_cpu FAIL at the second load in one process (INITIALIZATION_FAILED, out of memory in the native log); another gpu run failed at the first conversation"

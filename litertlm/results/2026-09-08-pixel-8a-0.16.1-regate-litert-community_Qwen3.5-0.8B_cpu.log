@@ -1,4 +1,4 @@
-# regate entry=litert-community/Qwen3.5-0.8B profiles=cpu start=2026-09-07T23:14:23Z free=4828500K thermal=Thermal Status: 0 mem=MemAvailable:    4088932 kB
+# regate entry=litert-community/Qwen3.5-0.8B profiles=cpu start=2026-09-07T23:14:23Z free=4828500K
 # gradle rc=0 end=2026-09-07T23:16:04Z free=7294172K
 09-08 07:13:03.441  2421  2983 E ANM-1   : Qualified network service com.android.qns died.
 09-08 07:13:03.473  2421  2983 I AnomalyReporter: reportAnomaly: Received anomaly event report with eventId= c2d1a639-00e2-4561-9619-6acf37d90590 and description= Qualified network service com.android.qns died.
@@ -20,7 +20,7 @@
 09-08 07:21:58.457  2421  2982 E DSM-I-1 : Data service com.google.android.iwlan for transport type WLAN died.
 09-08 07:21:58.460  2421  2926 I AnomalyReporter: reportAnomaly: Received anomaly event report with eventId= c2d1a639-00e2-4561-9619-6acf37d90590 and description= Qualified network service com.android.qns died.
 09-08 07:21:58.461  2421  2982 I AnomalyReporter: reportAnomaly: Received anomaly event report with eventId= fc1956de-c080-45de-8431-a1faab687110 and description= Data service com.google.android.iwlan for transport type WLAN died.
-09-08 07:38:21.252  1456  1456 I am_kill : [0,10069,com.google.android.aicore:isolated_service:com.google.android.apps.aicore.service.isolated.AiCoreIsolatedService,0,isolated not needed,73248]
+09-08 07:38:21.252  1456  1456 I am_kill : [0,10069,com.google.android.aicore:isolated_service:com.google.android.apps.aicore.service.isolated.AiCoreIsolatedService,0,isolated not needed]
 09-08 07:38:21.341  1456  1536 I am_proc_died: [0,10069,com.google.android.aicore:isolated_service:com.google.android.apps.aicore.service.isolated.AiCoreIsolatedService,0,10]
 09-08 07:38:45.648  1456  2398 I am_proc_died: [0,5237,com.google.android.contactkeys,995,19]
 09-08 07:39:12.290  1456  1536 I am_proc_died: [0,5918,com.android.hotwordenrollment.xgoogle,995,19]
@@ -39,7 +39,7 @@
 09-08 07:39:22.600  1456  2398 I am_proc_died: [0,8491,com.google.android.keep,975,19]
 09-08 07:39:22.614  1456  2398 I am_proc_died: [0,8458,com.google.android.apps.dreamliner,975,19]
 09-08 07:39:22.655  1456  2451 I am_proc_died: [0,8406,com.google.android.wfcactivation,975,19]
-09-08 07:40:08.091  1456  1959 I am_kill : [0,11765,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,186484]
+09-08 07:40:08.091  1456  1959 I am_kill : [0,11765,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 07:44:33.738  1456  3961 I am_proc_died: [0,8789,com.google.android.apps.pixel.support,985,19]
 09-08 07:44:34.995  1456  2588 I am_proc_died: [0,8735,com.google.ar.core,985,19]
 09-08 07:44:35.019  1456  2588 I am_proc_died: [0,6701,com.google.android.partnersetup,985,19]
@@ -50,9 +50,9 @@
 09-08 07:44:35.163  1456 14003 I am_proc_died: [0,8984,com.google.android.tts,975,19]
 09-08 07:44:35.177  1456  4277 I am_proc_died: [0,8963,com.google.android.apps.work.oobconfig,975,19]
 09-08 07:44:35.259  1456  2546 I am_proc_died: [0,7232,com.google.android.googlequicksearchbox:googleapp,975,19]
-09-08 07:44:35.287  1456  2546 I am_kill : [0,11979,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed,49312]
+09-08 07:44:35.287  1456  2546 I am_kill : [0,11979,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
 09-08 07:44:35.318  1456  2546 I am_proc_died: [0,11979,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
-09-08 07:45:12.821  1456  1536 I am_kill : [0,12246,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,186144]
+09-08 07:45:12.821  1456  1536 I am_kill : [0,12246,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 07:47:33.898  1456  3608 I am_proc_died: [0,9263,com.google.android.apps.tips,985,19]
 09-08 07:47:33.918  1456 14003 I am_proc_died: [0,9107,com.google.android.apps.docs,985,19]
 09-08 07:47:33.975  1456 14003 I am_proc_died: [0,8058,com.google.android.calendar,985,19]
@@ -74,7 +74,7 @@
 09-08 07:47:42.157  1456  3959 I am_proc_died: [0,10349,com.android.calllogbackup,955,19]
 09-08 07:47:42.209  1456  2526 I am_proc_died: [0,10332,com.google.android.accessibility.soundamplifier,955,19]
 09-08 07:48:01.195  1456  2451 I am_proc_died: [0,10243,com.google.android.apps.docs.editors.docs,955,19]
-09-08 07:49:04.142  1456  2526 I am_kill : [0,12795,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,195284]
+09-08 07:49:04.142  1456  2526 I am_kill : [0,12795,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 07:51:40.061  1456  3619 I am_proc_died: [0,9909,com.google.android.apps.emojiwallpaper,975,19]
 09-08 07:51:40.161  1456  3619 I am_proc_died: [0,10492,com.android.wallpaperbackup,975,19]
 09-08 07:51:50.321  1456  3608 I am_proc_died: [0,10174,com.google.audio.hearing.visualization.accessibility.scribe,975,19]
@@ -129,7 +129,7 @@
 09-08 07:53:08.010  1456  3619 I am_proc_died: [0,13880,com.google.android.flipendo,905,19]
 09-08 07:53:08.076  1456  1960 I am_proc_died: [0,15233,com.google.android.marvin.talkback,905,19]
 09-08 07:53:10.295  1456  1960 I am_proc_died: [0,15303,com.google.android.projection.gearhead:projection,905,19]
-09-08 07:53:10.362  1456  1960 I am_kill : [0,8360,com.google.android.projection.gearhead:shared,0,Unable to query binder frozen stats,0]
+09-08 07:53:10.362  1456  1960 I am_kill : [0,8360,com.google.android.projection.gearhead:shared,0,Unable to query binder frozen stats]
 09-08 07:53:10.371  1456  1959 I am_proc_died: [0,8360,com.google.android.projection.gearhead:shared,0,10]
 09-08 07:53:10.374  1456  4191 I am_proc_died: [0,4600,com.google.android.apps.carrier.carrierwifi,905,10]
 09-08 07:53:10.428  1456  1959 I am_proc_died: [0,6144,com.google.android.odad,905,19]
@@ -147,7 +147,7 @@
 09-08 07:53:16.942  1456  2451 I am_proc_died: [0,7320,com.google.android.rkpdapp,905,19]
 09-08 07:53:17.026  1456  2451 I am_proc_died: [0,7976,com.google.android.apps.photos,905,19]
 09-08 07:53:17.087  1456  2526 I am_proc_died: [0,7665,com.google.android.gms.unstable,905,19]
-09-08 07:53:21.189  1456  1976 I am_kill : [0,13142,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,116556]
+09-08 07:53:21.189  1456  1976 I am_kill : [0,13142,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 07:57:44.990  1456  4191 I am_proc_died: [0,16803,com.google.android.as.oss:learning_bg,925,19]
 09-08 07:57:45.022  1456  1537 I am_proc_died: [0,16992,com.android.vending:background,915,19]
 09-08 07:57:45.063  1456  4191 I am_proc_died: [0,16763,com.google.android.aicore,905,19]
@@ -160,7 +160,7 @@
 09-08 07:57:46.520  1456  3619 I am_proc_died: [0,16904,com.android.vending,905,19]
 09-08 07:58:44.311  1456  1977 I am_proc_died: [0,5634,com.google.android.euicc,905,19]
 09-08 07:58:44.373  1456  4277 I am_proc_died: [0,17635,com.google.android.googlequicksearchbox:googleapp,905,19]
-09-08 07:58:44.398  1456  4277 I am_kill : [0,17729,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed,47476]
+09-08 07:58:44.398  1456  4277 I am_kill : [0,17729,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
 09-08 07:58:44.439  1456  4191 I am_proc_died: [0,17209,com.google.android.googlequicksearchbox:search,905,19]
 09-08 07:58:44.459  1456  4191 I am_proc_died: [0,17729,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
 09-08 07:58:44.467  1456  4277 I am_proc_died: [0,17769,com.google.android.adservices.api,0,10]
@@ -171,7 +171,7 @@
 09-08 07:58:54.220  1456  1960 I am_proc_died: [0,6276,com.android.settings,500,10]
 09-08 07:58:54.311  1456  1960 I am_proc_died: [0,4630,com.google.android.apps.messaging:rcs,201,5]
 09-08 07:58:54.331  1456  2588 I am_proc_died: [0,11274,com.google.android.apps.chromecast.app,250,5]
-09-08 07:59:24.053  1456  1960 I am_kill : [0,17041,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,114696]
+09-08 07:59:24.053  1456  1960 I am_kill : [0,17041,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 08:09:40.468  1456  1976 I am_proc_died: [0,18241,com.google.android.as.oss:learning_bg,935,19]
 09-08 08:09:52.782  1456  1976 I am_proc_died: [0,18787,com.android.keychain,905,19]
 09-08 08:09:52.830  1456  1976 I am_proc_died: [0,18837,com.google.android.odad,905,19]
@@ -225,14 +225,13 @@
 09-08 08:12:10.573  1456  1765 I am_proc_died: [0,4936,com.google.android.as,100,5]
 09-08 08:12:10.991  1456  1765 I am_proc_died: [0,5197,com.google.android.as.oss,905,19]
 09-08 08:12:12.396  1456  2584 I am_proc_died: [0,4907,com.google.android.googlequicksearchbox:interactor,100,5]
-09-08 08:12:12.418  1456  8777 I am_kill : [0,5906,com.google.android.googlequicksearchbox:trusted_disable_art_image_:com.google.android.apps.gsa.hotword.hotworddetectionservice.GsaHotwordDetectionService:hotword_detector_0,0,isolated not needed,31336]
+09-08 08:12:12.418  1456  8777 I am_kill : [0,5906,com.google.android.googlequicksearchbox:trusted_disable_art_image_:com.google.android.apps.gsa.hotword.hotworddetectionservice.GsaHotwordDetectionService:hotword_detector_0,0,isolated not needed]
 09-08 08:12:12.473  1456  3608 I am_proc_died: [0,5906,com.google.android.googlequicksearchbox:trusted_disable_art_image_:com.google.android.apps.gsa.hotword.hotworddetectionservice.GsaHotwordDetectionService:hotword_detector_0,0,10]
 09-08 08:12:12.624  1456  3466 I am_proc_died: [0,21509,com.google.android.as.oss,250,8]
 09-08 08:12:15.556  1456  3959 I am_proc_died: [0,21458,com.google.android.inputmethod.latin,200,7]
 09-08 08:12:15.781  1456  3627 I am_proc_died: [0,21594,com.google.android.as.oss,250,8]
 09-08 08:12:15.936  1456  3627 I am_proc_died: [0,21642,com.google.android.as.oss:learning_bg,905,19]
 09-08 08:12:18.471  1456 13613 I am_proc_died: [0,21407,com.google.android.gms,100,5]
-09-08 08:12:19.154  1456  2584 I am_proc_died: [0,4918,com.edgeagent.lab,100,6]
 09-08 08:12:20.369  1456  3961 I am_proc_died: [0,4930,com.android.qns,100,6]
 09-08 08:12:20.374  2421  2926 E ANM-0   : Qualified network service com.android.qns died.
 09-08 08:12:20.429  2421  2926 I AnomalyReporter: reportAnomaly: Received anomaly event report with eventId= c2d1a639-00e2-4561-9619-6acf37d90590 and description= Qualified network service com.android.qns died.
@@ -260,7 +259,7 @@
 09-08 08:12:21.573  1456  2398 I am_proc_died: [0,21824,com.google.android.as,0,19]
 09-08 08:12:21.603  1456  2398 I am_proc_died: [0,21826,com.google.android.apps.nexuslauncher,0,19]
 09-08 08:12:23.096  1456  3619 I am_proc_died: [0,19072,io.github.johnrocky.hfmodels.litertlm.test,0,4]
-09-08 08:13:10.136  1456  1702 I am_kill : [0,22562,com.google.android.apps.wallpaper,905,excessive binder traffic during cached,164584]
+09-08 08:13:10.136  1456  1702 I am_kill : [0,22562,com.google.android.apps.wallpaper,905,excessive binder traffic during cached]
 09-08 08:13:10.271  1456  2451 I am_proc_died: [0,22562,com.google.android.apps.wallpaper,905,19]
 09-08 08:14:34.306 24112 24112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
 09-08 08:14:34.322 24112 24112 I AndroidRuntime: Using default boot image
@@ -268,14 +267,14 @@
 09-08 08:14:34.668 24112 24112 D AndroidRuntime: Calling main entry com.android.commands.am.Am
 09-08 08:14:35.430 24143 24158 I hfmodels-a3: START device=Google Pixel 8a sdk=36 build=CP1A.260505.005 litertlm=0.16.1 catalog=hfmodels-bundled entries=[litert-community/DeepSeek-R1-Distill-Qwen-1.5B, litert-community/Falcon-H1-1.5B-Instruct, litert-community/LFM2.5-1.2B-Instruct, litert-community/LFM2.5-1.2B-Thinking, litert-community/LFM2.5-VL-1.6B, litert-community/LFM2.5-VL-3B, litert-community/LFM2.5-VL-450M, litert-community/Ministral-3-3B-Instruct-2512, litert-community/Qwen2.5-1.5B-Instruct, litert-community/Qwen3-0.6B, litert-community/Qwen3-1.7B, litert-community/Qwen3-4B-Instruct-2507, litert-community/Qwen3-4B, litert-community/Qwen3.5-0.8B, litert-community/Qwen3.5-2B, litert-community/Qwen3.5-4B, litert-community/gemma-4-E2B-it-litert-lm, litert-community/gemma-4-E4B-it-litert-lm, litert-community/granite-4.1-3b, litert-community/sarashina2.2-1b-instruct-v0.1]
 09-08 08:14:35.940 24143 24158 I hfmodels-a3: PLAN model=litert-community/Qwen3.5-0.8B commit=4170d2bd variant=int8 profile=cpu files=[Qwen3.5-0.8B_int8.litertlm:963184864:fetch] descriptor=john-rocky/hfmodels-android@16f7776f sha=52fb81ff
-09-08 08:15:56.392   480   480 I lowmemorykiller: Kill 'com.google.android.as:captions' (22544), uid 10173, oom_score_adj 975 to free 90764kB rss, 43904kB swap, 0kB dmabuf_pss, 0kB dmabuf_rss; reason: low watermark is breached
+09-08 08:15:56.392   480   480 I lowmemorykiller: Kill 'com.google.android.as:captions' (22544), uid 10173, oom_score_adj 975; reason: low watermark is breached
 09-08 08:15:56.456  1456  2546 I ActivityManager: Process com.google.android.as:captions (pid 22544) has died: cch  +75 CEM 
 09-08 08:15:56.456  1456  2546 I am_proc_died: [0,22544,com.google.android.as:captions,975,19]
 09-08 08:15:56.457   905   905 I Zygote  : Process 22544 exited due to signal 9 (Killed)
-09-08 08:15:59.460 24143 24158 I hfmodels-a3: RESULT ok=true model=litert-community/Qwen3.5-0.8B commit=4170d2bd variant=int8 profile=cpu download_ms=48034 prepare_ms=33605 first_chunk_ms=1753 gen_ms=1854 chunks=2 initialized=[language=CPU] fallback=[] reply="42" image_reply="" thinking=none/null/off thought_chars=0 thought_chunks=0 thought="" total_ms=84028 sdk=0.1.1-SNAPSHOT runtime=litert_lm 0.16.1 device=Pixel 8a build=CP1A.260505.005
+09-08 08:15:59.460 24143 24158 I hfmodels-a3: RESULT ok=true model=litert-community/Qwen3.5-0.8B commit=4170d2bd variant=int8 profile=cpu chunks=2 initialized=[language=CPU] fallback=[] reply="42" image_reply="" thinking=none/null/off thought_chars=0 thought_chunks=0 thought="" sdk=0.1.1-SNAPSHOT runtime=litert_lm 0.16.1 device=Pixel 8a build=CP1A.260505.005
 09-08 08:16:00.822 24143 24158 I hfmodels-a3: EVICT model=litert-community/Qwen3.5-0.8B variant=int8 freed=963185223 cache_freed=3284528360 free_after=7469232128
 09-08 08:16:00.823 24143 24158 I hfmodels-a3: DONE failures=0
 09-08 08:16:00.862  1456  2546 I ActivityManager: Killing 24143:io.github.johnrocky.hfmodels.litertlm.test/u0a442 (adj 0): stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst
-09-08 08:16:00.863  1456  2546 I am_kill : [0,24143,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst,195060]
+09-08 08:16:00.863  1456  2546 I am_kill : [0,24143,io.github.johnrocky.hfmodels.litertlm.test,0,stop io.github.johnrocky.hfmodels.litertlm.test due to finished inst]
 09-08 08:16:00.880 24112 24112 I AndroidRuntime: VM exiting with result code 0.
 09-08 08:16:01.023   905   905 I Zygote  : Process 24143 exited due to signal 9 (Killed)
