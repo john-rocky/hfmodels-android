@@ -164,16 +164,9 @@ One phone, one day; not a benchmark.
 
 ### 2026-10-14: Pixel 8a, CPU, the sample's first version
 
-Measured on one Pixel 8a (Android 16, CP1A.260505.005) with litertlm-android 0.16.1 and the `vl_int8vis` file pushed into the app's files directory, on the CPU profile, offline, with the first version of this sample: its one example, a red bicycle on a lawn, and "What is this a photo of?". That version opened the conversation when Ask was tapped, not at READY. The three answers to that question were the same text and named the red bicycle on a lawn, a tree trunk, a white picket fence and a house; the second question, "What colour is it?", got "The bicycle in the image is red".
+Tested on one Pixel 8a (Android 16, CP1A.260505.005) with litertlm-android 0.16.1 and the `vl_int8vis` file pushed into the app's files directory, on the CPU profile, offline, with the first version of this sample: its one example, a red bicycle on a lawn, and "What is this a photo of?". That version opened the conversation when Ask was tapped, not at READY. The three answers to that question were the same text and named the red bicycle on a lawn, a tree trunk, a white picket fence and a house; the second question, "What colour is it?", got "The bicycle in the image is red".
 
-| where | load | opening the conversation | first token | tokens | tok/s |
-|---|---|---|---|---|---|
-| device check, the first load (with hashing and importing the pushed file) | 53.9 s | 5,096 ms | 5,806 ms | 142 | 13.8 |
-| device check, a second question about the same photo | none | none | 1,301 ms | 44 | 14.0 |
-| device check, after the Stop (a second load) | 32.7 s | 249 ms | 2,961 ms | 142 | 21.3 |
-| the screen, recording mode (a new process) | 14.8 s | 164 ms | 3,000 ms | 142 | 18.6 |
-
-The photo went to the model as a 768 x 547 JPEG of 223,031 bytes. The app's peak VmHWM on the screen was 2,523,800 kB; the thermal status was 1 throughout.
+The photo went to the model as a 768 x 547 JPEG of 223,031 bytes. The answers to the first question had 142 tokens and the answer to the second 44.
 
 One phone, one day; not a benchmark.
 

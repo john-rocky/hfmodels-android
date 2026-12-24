@@ -90,12 +90,12 @@ A laya-family model published with its own `hfmodels.json` and no catalog entry 
 
 The SDK's three sequences total 437 tokens, the expected file's `usage.input_tokens`; the NPU runs show LiteRT's `Replacing 1 out of 1 node(s) with delegate (DispatchDelegate)` (1,801 of 1,801 ops in one partition), the GPU runs `LITERT_CL` on 1,801 of 1,801 nodes; the act head runs on the CPU in every run. The act probabilities differ from the expected file's by at most 0.0008. The publisher's own rested per-question numbers (`npu` 19.7 ms, `gpu` 22.4 ms at window 384) are in the repo's descriptor; the medians here are inside `decide(state, 3 questions)` on a phone that had just downloaded and compiled, five runs in four minutes.
 
-**In an app that also has `hfmodels-litertlm` on LiteRT-LM 0.20.1.** LiteRT-LM 0.20.1 depends on LiteRT 2.4.1, so Gradle resolves `hfmodels-litert`'s LiteRT to 2.4.1 instead of 2.2.0 and brings in `com.google.ai.edge.litert:litert-gpu:2.4.1`. This matters on a Pixel 11 Pro: `Phocinae-Largha-150M-LiteRT` does not load on its GPU with LiteRT 2.2.0, and does with 2.4.1. The table is from 2026-12-17 (`HubRepoDecideDeviceTest.kt` with `litertlm-android:0.20.1` added, model commit b48ff9db). 3/3 means all three answers matched the repo's expected file, and max Δp is the largest difference in a probability. Each time is the warm median of five `decide` calls with the three questions, one per load:
+**In an app that also has `hfmodels-litertlm` on LiteRT-LM 0.20.1.** LiteRT-LM 0.20.1 depends on LiteRT 2.4.1, so Gradle resolves `hfmodels-litert`'s LiteRT to 2.4.1 instead of 2.2.0 and brings in `com.google.ai.edge.litert:litert-gpu:2.4.1`. This matters on a Pixel 11 Pro: `Phocinae-Largha-150M-LiteRT` does not load on its GPU with LiteRT 2.2.0, and does with 2.4.1. The table is from 2026-12-17 (`HubRepoDecideDeviceTest.kt` with `litertlm-android:0.20.1` added, model commit b48ff9db). 3/3 means all three answers matched the repo's expected file, and max Δp is the largest difference in a probability:
 
 | phone | LiteRT 2.4.1 with `litert-gpu` | LiteRT 2.2.0 |
 |---|---|---|
-| Pixel 8a (Tensor G3) | 3/3, max Δp 0.0035; 386.0 and 384.9 ms | 3/3, max Δp 0.0035; 405.2, 428.9 and 410.0 ms |
-| Pixel 11 Pro (Tensor G6) | 3/3, max Δp 0.0028; 288.3 and 281.7 ms | `INITIALIZATION_FAILED` in three of three loads (the OpenCL program does not build) |
+| Pixel 8a (Tensor G3) | 3/3, max Δp 0.0035 | 3/3, max Δp 0.0035 |
+| Pixel 11 Pro (Tensor G6) | 3/3, max Δp 0.0028 | `INITIALIZATION_FAILED` in three of three loads (the OpenCL program does not build) |
 
 On 2026-12-17 `samples/decide`, `samples/finder` and `samples/promises`, which have no LiteRT-LM and so run on LiteRT 2.2.0, failed the same way on the Pixel 11 Pro's GPU. With `Auto` all three fell back to the CPU there and passed their device checks, and so did `Require(CPU)`. On the Pixel 8a all three passed on the GPU.
 
